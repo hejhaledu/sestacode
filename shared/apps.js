@@ -16,7 +16,7 @@
 window.SESTA = window.SESTA || {};
 SESTA.brand = {
   name: 'SestaCode',
-  version: '1.1',
+  version: '1.2',
   year: 2026,
   tagline: 'Procvičování programování',
   school: 'Základní škola Šestajovice, okres Praha-východ',
@@ -53,9 +53,9 @@ SESTA.apps = [
     version: '1.1', year: 2026
   },
   {
-    id: 'arena', name: 'Aréna', path: 'arena/', icon: 'arena',
-    desc: 'Programátorská hra pro celou třídu',
-    long: 'Naprogramuj robota na mobilu, kolo se přehraje na tabuli. Sekvence a cyklus FOR, sbírání mincí, odtlačování soupeřů a Beast Mode.',
-    version: '4.2', year: 2026
+    id: 'scratch-booster', name: 'Scratch Booster', path: 'scratch-booster/', icon: 'puzzle',
+    desc: 'Kvíz ze Scratche',
+    long: 'Kvízové otázky ze Scratche: pohyb, vzhled, řízení, klony, proměnné a vlastní bloky. Namíchej až 3 témata, chyby si na konci zopakuješ.',
+    version: '1.2', year: 2026
   }
 ];

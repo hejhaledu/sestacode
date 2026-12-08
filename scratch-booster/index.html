@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scratch Booster – SestaCode</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231A7F37'/%3E%3Cpath d='m20 22 6-6-6-6M12 10l-6 6 6 6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('sestacode-rezim')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../shared/sesta.css?v=1.2.0">
+<style>
+/* ===== Scratch Booster ===== */
+.q{font-size:19px;line-height:1.45;margin:0 0 14px;color:var(--text);font-weight:500}
+#fb{flex:1;font-size:15px;line-height:1.5;color:var(--text-2)}
+#fb .ok{color:var(--ok);font-weight:700} #fb .bad{color:var(--danger);font-weight:700}
+#fb .why{display:block;margin-top:4px}
+.fmsg{font-size:12.5px;color:var(--warn);min-height:16px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{display:flex;align-items:flex-start;gap:14px;text-align:left;background:var(--bg-app);border:1.5px solid var(--border);border-radius:14px;padding:12px 16px;cursor:pointer;transition:all .15s;min-height:54px;box-shadow:var(--sh-1);color:var(--text)}
+.opt:hover{background:var(--bg-subtle);border-color:var(--border-strong)}
+.opt .key{flex:none;width:26px;height:26px;border-radius:8px;background:var(--bg-subtle);font:700 13px var(--mono);display:grid;place-items:center;color:var(--muted);margin-top:1px}
+.opt .val{flex:1;min-width:0;font-size:16px;line-height:1.5}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.ok .key{background:var(--accent);color:var(--accent-fg)}
+.opt.bad{border-color:var(--danger);background:var(--danger-soft)} .opt.bad .key{background:var(--danger);color:#fff}
+.locked .opt{cursor:default} .locked .opt:not(.ok):not(.bad){opacity:.5}
+.headrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+i.tdot,.tdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+/* Bloky Scratche */
+.sb-wrap{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto}
+.sb-wrap.sm{padding:10px 12px}
+.sb-blk{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 12px;border-radius:5px;color:#fff;font:600 13.5px/1.2 var(--font);white-space:nowrap;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.sb-wrap.sm .sb-blk{min-height:26px;font-size:12px;padding:3px 10px}
+.sb-row{display:flex;margin-bottom:2px}
+.sb-hat{border-radius:16px 16px 5px 5px;padding-top:8px}
+.sb-c{display:inline-flex;flex-direction:column;margin-bottom:2px}
+.sb-c > .sb-blk{border-radius:5px 5px 5px 0}
+.sb-c .sb-body{display:flex;flex-direction:column;border-left:14px solid;padding:2px 0 2px 0;min-height:14px}
+.sb-c .sb-end{height:12px;width:56px;border-radius:0 0 5px 5px}
+.sb-c.forever .sb-end{height:10px}
+.sb-num{display:inline-block;background:#fff;color:#575E75;border-radius:999px;padding:1px 8px;font-weight:600;min-width:14px;text-align:center}
+.sb-op{display:inline-block;background:#59C059;color:#fff;border-radius:999px;padding:2px 8px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.sb-bool{display:inline-block;background:rgba(0,0,0,.18);padding:2px 10px;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
+.sb-lbl{font:600 12px var(--font);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 6px}
+.sb-gap{height:12px}
+/* Tahák */
+.cheat h4{margin:14px 0 6px;font-size:13.5px;color:var(--text);display:flex;align-items:center}
+.cheat h4:first-child{margin-top:0}
+.cheat p{margin:0 0 8px;font-size:13.5px;line-height:1.55;color:var(--text-2)}
+.cheat .sb-wrap{margin:0 0 8px}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hist div{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text-2);border-top:1px solid var(--border);padding-top:6px}
+.hist div:first-child{border-top:0;padding-top:0}
+.hist b{color:var(--text);font-variant-numeric:tabular-nums}
+.opt .val .mono{font-family:var(--mono);font-size:14.5px}
+</style>
+</head>
+<body>
+<main class="s-main"><div class="c-app">
+  <aside class="c-side" id="side">
+    <section class="c-card">
+      <button class="c-card-h" type="button"><span class="c-num">1</span><span class="c-ttl">Procvičovaná témata</span><span class="c-meta" id="m1"></span></button>
+      <div class="c-card-b">
+        <span class="c-lbl">Zapni 1 až 3 témata. Jedno téma = 10 otázek, víc témat = 15 otázek.</span>
+        <div class="c-opt" id="filters"></div>
+        <div class="fmsg" id="filterMsg"></div>
+      </div>
+    </section>
+    <section class="c-card">
+      <button class="c-card-h" type="button"><span class="c-num">2</span><span class="c-ttl">Tahák</span><span class="c-meta" id="m2"></span></button>
+      <div class="c-card-b cheat" id="cheat"></div>
+    </section>
+    <section class="c-card">
+      <button class="c-card-h" type="button"><span class="c-num">3</span><span class="c-ttl">Poslední výsledky</span><span class="c-meta" id="m3"></span></button>
+      <div class="c-card-b" id="hist"></div>
+    </section>
+  </aside>
+  <section class="c-work">
+    <div class="c-tb" id="sbTb">
+      <span id="tbInfo" class="c-badge"></span>
+      <span class="c-grow"></span>
+      <span id="tbProg"></span>
+    </div>
+    <div class="c-area">
+      <div class="c-sheet">
+        <div class="c-sheet-h" id="wHead"></div>
+        <div class="c-sheet-b" id="wBody"></div>
+        <div class="c-sheet-f" id="wFoot"></div>
+      </div>
+    </div>
+  </section>
+</div></main>
+<script src="../shared/apps.js?v=1.2.0"></script>
+<script src="../shared/sesta-shell.js?v=1.2.0"></script>
+<script src="questions.js?v=1.2.0"></script>
+<script>
+'use strict';
+/* =====================================================================
+   Scratch Booster – kvízové otázky ze Scratche
+   Struktura: 1) data (témata, tahák; otázky jsou v questions.js)
+              2) pomocné funkce a kreslení bloků  3) levý panel
+              4) logika kola  5) plocha  6) vyhodnocení a výsledky
+   ===================================================================== */
+
+/* ---------- 1) DATA ---------- */
+const TOPICS = window.SB_TOPICS;
+const TOPIC = Object.fromEntries(TOPICS.map(t => [t.k, t]));
+const MAX_TOPICS = 3;
+// Otázky z questions.js převedené na objekty s id (M1, M2 …)
+const QUESTIONS = (() => { const cnt = {}; return window.SB_Q.map(r => {
+  cnt[r[0]] = (cnt[r[0]] || 0) + 1;
+  return { id: r[0] + cnt[r[0]], t: r[0], q: r[1], code: r[2], o: r[3], ex: r[4] };
+}); })();
+// Tahák v levém panelu: p = odstavec, code = ukázka bloků
+const CHEAT = {
+  M: [ { p:'Scéna má střed v bodě x: 0, y: 0. Vodorovně jde od -240 do 240, svisle od -180 do 180.' },
+       { p:'Směr: 0 nahoru, 90 doprava, 180 dolů, -90 doleva.' },
+       { code:'move 10 steps\nchange x by 10\ngo to x: 0 y: 0' },
+       { p:'change = změň o kolik, go to a set = nastav přesně.' } ],
+  L: [ { p:'Kostým je vzhled postavy, pozadí patří scéně. Velikost 100 % je původní.' },
+       { code:'say Hello! for 2 seconds\nnext costume\nchange size by 10' },
+       { p:'Blok s časem počká, blok bez času nečeká. hide schová, show zobrazí.' } ],
+  C: [ { p:'repeat opakuje daný počet krát, forever pořád. Pod forever už nic nepřipojíš.' },
+       { code:'forever\n  if <key space pressed?> then\n    move 10 steps' },
+       { p:'if se kontroluje jen ve chvíli, kdy na něj skript dojde. Klávesu nebo dotyk hlídej uvnitř forever.' } ],
+  K: [ { p:'Klon je kopie postavy za běhu programu. Vznikne na stejném místě jako originál.' },
+       { code:'when I start as a clone\ngo to random position\nshow' },
+       { p:'Klon spouští skripty when I start as a clone. delete this clone smaže jen ten jeden klon.' } ],
+  V: [ { p:'Proměnná si pamatuje hodnotu. set nastaví přesně, change změní o kolik.' },
+       { code:'set skóre to 0\nchange skóre by 1' },
+       { p:'Oválné bloky vrací číslo (+ − * /, pick random), šestiúhelníky vrací pravda/nepravda (= > <).' } ],
+  B: [ { p:'Vlastní blok pojmenuje skupinu bloků. Pod define napíšeš, co blok dělá.' },
+       { code:'define čtverec\n  repeat 4\n    move 50 steps\n    turn ↻ 90 degrees' },
+       { p:'Blok se provede jen tehdy, když ho zavoláš. Patří jen jedné postavě.' } ]
+};
+
+/* ---------- 2) POMOCNÉ FUNKCE A KRESLENÍ BLOKŮ ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function sample(a,k){ return shuffle(a).slice(0,k); }
+const fmt = ms => SESTA.fmtTime(ms);
+
+// Barvy kategorií Scratche 3
+const CAT = { motion:'#4C97FF', looks:'#9966FF', events:'#FFBF00', control:'#FFAB19', sensing:'#5CB1D6', operators:'#59C059', variables:'#FF8C1A', myblocks:'#FF6680' };
+function category(line, topic){
+  const s = line.toLowerCase();
+  if(topic==='V' && /^(set|change) x /.test(s)) return ['variables'];
+  if(s.startsWith('when flag clicked')) return ['events', 'hat'];
+  if(s.startsWith('when i start as a clone')) return ['control', 'hat'];
+  if(s.startsWith('define')) return ['myblocks', 'hat'];
+  if(/^(repeat|forever|if <|if \()/.test(s)) return ['control', 'c'];
+  if(/^(move|turn|go to|point|change x|change y|if on edge)/.test(s)) return ['motion'];
+  if(/^(say|think|switch costume|next costume|switch backdrop|next backdrop|set size|change size|show|hide)/.test(s)) return ['looks'];
+  if(/^(wait|create clone|delete this clone|stop)/.test(s)) return ['control'];
+  if(/^(set |change )/.test(s)) return ['variables'];
+  if(/^(touching|key |mouse down)/.test(s)) return ['sensing'];
+  if(/^(\(|<\()/.test(s)) return ['operators'];
+  return ['myblocks'];
+}
+// Vnitřek bloku: čísla jako bílá políčka, (výraz) jako zelený ovál, <podmínka> jako šestiúhelník
+function inner(text){
+  let h = esc(text);
+  h = h.replace(/\(([^()]*)\)/g, (m, c) => /^-?\d+(\.\d+)?$/.test(c.trim()) ? '<span class="sb-num">'+c+'</span>' : '<span class="sb-op">'+numify(c)+'</span>');
+  h = h.replace(/&lt;(.*)&gt;/, (m, c) => '<span class="sb-bool">'+c+'</span>');
+  return numify(h);
+}
+function numify(h){
+  // samostatná čísla mimo HTML značky
+  return h.split(/(<[^>]+>)/).map(p => p.startsWith('<') ? p : p.replace(/(^|\s)(-?\d+(?:\.\d+)?)(?=\s|$)/g, '$1<span class="sb-num">$2</span>')).join('');
+}
+// Strom podle odsazení (2 mezery = 1 úroveň)
+function parseBlocks(src){
+  const root = { kids: [] }, stack = [{ lv: -1, node: root }];
+  src.split('\n').forEach(raw => {
+    if(!raw.trim()){ stack.length = 1; root.kids.push({ gap: true }); return; }
+    const lv = Math.floor((raw.match(/^ */)[0].length) / 2), text = raw.trim();
+    while(stack.length > 1 && stack[stack.length-1].lv >= lv) stack.pop();
+    const node = { text, kids: [] };
+    if(/:$/.test(text) && !/[<(]/.test(text)) node.label = true;
+    stack[stack.length-1].node.kids.push(node);
+    stack.push({ lv, node });
+  });
+  return root.kids;
+}
+function drawNodes(nodes, topic){
+  return nodes.map(n => {
+    if(n.gap) return '<div class="sb-gap"></div>';
+    if(n.label) return '<div class="sb-lbl">'+esc(n.text.replace(/:$/, ''))+'</div>' + drawNodes(n.kids, topic);
+    const [cat, shape] = category(n.text, topic), col = CAT[cat];
+    const blk = '<span class="sb-blk'+(shape==='hat'?' sb-hat':'')+'" style="background:'+col+'">'+inner(n.text)+'</span>';
+    if(shape === 'c'){
+      const forever = /^forever/i.test(n.text);
+      return '<div class="sb-row"><div class="sb-c'+(forever?' forever':'')+'">'+blk+
+        '<div class="sb-body" style="border-color:'+col+'">'+drawNodes(n.kids, topic)+'</div>'+
+        '<span class="sb-end" style="background:'+col+'"></span></div></div>';
+    }
+    return '<div class="sb-row">'+blk+'</div>' + drawNodes(n.kids, topic);
+  }).join('');
+}
+const blocks = (src, cls='', topic='') => '<div class="sb-wrap '+cls+'">'+drawNodes(parseBlocks(src), topic)+'</div>';
+
+/* ---------- STAV APLIKACE ---------- */
+const S = {
+  filter: ['M'],
+  phase: 'intro',            // intro | task | between | done
+  main: [], queue: [], pos: 0, rep: false, first: {},
+  t0: 0, time: 0, timerId: null, cur: null
+};
+const roundSize = () => S.filter.length > 1 ? 15 : 10;
+const inRound = () => S.phase==='task' || S.phase==='between';
+const ordered = f => TOPICS.map(t=>t.k).filter(k => f.includes(k));
+// Vybraná témata a výsledky se pamatují jen do zavření prohlížeče
+function loadSettings(){
+  const f = SESTA.store.get('filter', null);
+  if(Array.isArray(f)){ const ok = ordered(f.filter(k => TOPIC[k])).slice(0, MAX_TOPICS); if(ok.length) S.filter = ok; }
+}
+function saveSettings(){ SESTA.store.set('filter', S.filter); }
+
+/* ---------- 3) LEVÝ PANEL ---------- */
+function renderLeft(){
+  $('filterMsg').textContent = '';
+  $('m1').textContent = S.filter.map(k => TOPIC[k].name).join(', ');
+  $('filters').innerHTML = TOPICS.map(t => { const on = S.filter.includes(t.k);
+    return '<button type="button" class="'+(on?'on':'')+'" data-k="'+t.k+'" aria-pressed="'+on+'">'+(on?'✓ ':'<i class="tdot" style="background:'+t.color+'"></i>')+esc(t.name)+'</button>'; }).join('');
+  $('filters').querySelectorAll('button').forEach(b => b.onclick = () => { b.blur(); toggleFilter(b.dataset.k); });
+  $('m2').textContent = S.filter.length===1 ? TOPIC[S.filter[0]].en : S.filter.length+' témata';
+  $('cheat').innerHTML = S.filter.map(k =>
+    '<h4><i class="tdot" style="background:'+TOPIC[k].color+'"></i>'+esc(TOPIC[k].name)+' ('+esc(TOPIC[k].en)+')</h4>' +
+    CHEAT[k].map(b => b.p ? '<p>'+esc(b.p)+'</p>' : blocks(b.code, 'sm')).join('')).join('');
+  $('tbInfo').textContent = S.filter.map(k => TOPIC[k].name).join(' + ');
+  if(SESTA.refresh) SESTA.refresh();
+  renderHist();
+}
+function renderHist(){
+  const h = SESTA.store.get('history', []);
+  $('m3').textContent = h.length ? h[0].pct + ' %' : '';
+  $('hist').innerHTML = h.length
+    ? '<div class="hist">'+h.slice(0,8).map(r => '<div><span>'+esc(r.topics)+'</span><b>'+r.pct+' % · '+fmt(r.time)+'</b></div>').join('')+'</div>'
+    : '<p style="margin:0;font-size:13.5px;color:var(--text-2)">Zatím žádné kolo. Výsledky platí do zavření prohlížeče.</p>';
+}
+function toggleFilter(k){
+  let f = S.filter.slice();
+  if(f.includes(k)){
+    if(f.length===1){ $('filterMsg').textContent = 'Aspoň jedno téma musí zůstat zapnuté.'; return; }
+    f = f.filter(x => x!==k);
+  } else {
+    if(f.length >= MAX_TOPICS){ $('filterMsg').textContent = 'Najednou jdou zapnout nejvýš 3 témata.'; return; }
+    f.push(k);
+  }
+  f = ordered(f);
+  const act = () => { S.filter = f; saveSettings(); toIntro(); renderLeft(); };
+  inRound() ? ask(act) : act();
+}
+async function ask(action){
+  const ok = await SESTA.confirm({ title:'Začít nové kolo?', text:'Rozpracované kolo se zahodí a otázky se vylosují znovu.', ok:'Začít nové kolo' });
+  if(ok) action();
+}
+
+/* ---------- 4) LOGIKA KOLA ---------- */
+// 1 téma = 10 otázek; 2–3 témata = 15 otázek rozdělených co nejrovnoměrněji
+function buildRound(){
+  const n = roundSize(), sel = shuffle(S.filter), base = Math.floor(n / sel.length);
+  let rest = n - base * sel.length, picks = [];
+  sel.forEach(k => { const c = base + (rest > 0 ? 1 : 0); rest--; picks = picks.concat(sample(QUESTIONS.filter(q => q.t===k), c)); });
+  return shuffle(picks);
+}
+function stopTimer(){ if(S.timerId){ clearInterval(S.timerId); S.timerId=null; } }
+function toIntro(){ stopTimer(); S.phase='intro'; renderIntro(); }
+function startRound(){
+  S.main = buildRound(); S.queue = S.main.slice(); S.pos = 0; S.rep = false; S.first = {};
+  S.t0 = Date.now(); stopTimer();
+  S.timerId = setInterval(() => { const el=$('timer'); if(el) el.textContent = fmt(Date.now()-S.t0); }, 500);
+  S.phase = 'task'; showTask();
+}
+function next(){
+  S.pos++;
+  if(S.pos < S.queue.length) return showTask();
+  if(!S.rep){
+    const wrong = S.main.filter(q => !S.first[q.id]);
+    if(wrong.length){ S.rep=true; S.queue=shuffle(wrong); S.pos=0; S.phase='between'; return renderBetween(wrong.length); }
+  }
+  finishRound();
+}
+
+/* ---------- 5) PLOCHA ---------- */
+function renderProg(){
+  let h = '';
+  if(S.phase === 'task'){
+    const total = S.rep ? S.queue.length : S.main.length;
+    h = '<span class="c-prog">'+(S.rep?'Opakování ':'Otázka ')+'<b>'+(S.pos+1)+'</b> / '+total+'</span>' +
+        '<span class="c-pbar'+(S.rep?' warn':'')+'"><i style="width:'+Math.round(S.pos/total*100)+'%"></i></span>' +
+        '<span class="c-timer" id="timer">'+fmt(Date.now()-S.t0)+'</span><span class="c-tsep"></span>';
+  } else if(S.phase === 'between') h = '<span class="c-timer" id="timer">'+fmt(Date.now()-S.t0)+'</span><span class="c-tsep"></span>';
+  h += '<button class="c-tool" type="button" id="bNewTb" data-tip="Vylosovat nové kolo">'+SESTA.icon(inRound()?'refresh':'play')+(inRound()?'Nové kolo':'Začít kolo')+'</button>';
+  $('tbProg').style.display = 'contents';
+  $('tbProg').innerHTML = h;
+  $('bNewTb').onclick = e => { e.currentTarget.blur(); inRound() ? ask(startRound) : startRound(); };
+}
+function clearHeadFoot(){ $('wHead').innerHTML=''; $('wHead').style.display='none'; $('wFoot').innerHTML=''; }
+function renderIntro(){
+  clearHeadFoot(); renderProg();
+  $('wBody').innerHTML =
+    '<div class="c-center c-fade">' +
+      '<div class="c-hero">'+SESTA.icon('puzzle')+'</div>' +
+      '<h2>Připraveno '+roundSize()+' otázek</h2>' +
+      '<p class="sub">Otázky se vylosují z vybraných témat. Chyby si na konci zopakuješ.</p>' +
+      '<div class="c-pills">'+S.filter.map(k => '<span><i class="tdot" style="background:'+TOPIC[k].color+'"></i>'+esc(TOPIC[k].name)+'</span>').join('')+'</div>' +
+      '<div class="c-btns"><button class="s-btn pri lg" type="button" id="bStart">Začít</button></div>' +
+      '<p class="c-hint">Ovládání: myš, klávesy <kbd class="c-k">1</kbd>–<kbd class="c-k">4</kbd> pro výběr odpovědi a <kbd class="c-k">Enter</kbd> pro pokračování.</p>' +
+    '</div>';
+  $('bStart').onclick = startRound;
+}
+function renderBetween(n){
+  clearHeadFoot(); renderProg();
+  const word = n===1 ? 'otázku' : (n<5 ? 'otázky' : 'otázek');
+  $('wBody').innerHTML =
+    '<div class="c-center c-fade">' +
+      '<div class="c-hero warn">'+SESTA.icon('refresh')+'</div>' +
+      '<h2>Prvních '+S.main.length+' otázek je hotovo</h2>' +
+      '<p class="sub">Ještě zopakujeme '+n+' '+word+', ve kterých byla chyba. Čas běží dál.</p>' +
+      '<div class="c-btns"><button class="s-btn pri lg" type="button" id="bCont">Pokračovat</button></div>' +
+    '</div>';
+  $('bCont').onclick = () => { S.phase='task'; showTask(); };
+}
+function showTask(){
+  const q = S.queue[S.pos], tp = TOPIC[q.t];
+  S.cur = { q, answered:false, opts: shuffle(q.o.map((v,i) => ({ v, ok: i===0 }))) };
+  renderProg();
+  $('wHead').style.display = '';
+  $('wHead').innerHTML = '<div class="headrow"><span class="c-badge acc">Kvíz</span><span class="c-badge"><i class="tdot" style="background:'+tp.color+'"></i>'+esc(tp.name)+' · '+esc(tp.en)+'</span>'+(S.rep?'<span class="c-badge warn">Opakování</span>':'')+'</div>';
+  $('wFoot').innerHTML = '<div id="fb"></div><button class="s-btn pri" type="button" id="bNext" style="display:none">Další otázka</button>';
+  $('bNext').onclick = next;
+  const one = S.cur.opts.some(o => o.v.length > 26);
+  $('wBody').innerHTML = '<div class="c-fade"><p class="q">'+esc(q.q)+'</p>' + (q.code ? blocks(q.code, '', q.t) : '') +
+    '<div class="opts'+(one?' one':'')+'" id="opts">' + S.cur.opts.map((o,i) =>
+      '<button type="button" class="opt" data-i="'+i+'"><span class="key">'+(i+1)+'</span><span class="val">'+esc(o.v)+'</span></button>').join('') + '</div></div>';
+  $('wBody').scrollTop = 0;
+  $('opts').querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+}
+
+/* ---------- 6) VYHODNOCENÍ A VÝSLEDKY ---------- */
+function pick(i){
+  if(S.cur.answered) return;
+  const q = S.cur.q, o = S.cur.opts[i], good = S.cur.opts.findIndex(x => x.ok);
+  const btns = $('opts').querySelectorAll('.opt');
+  btns[i].classList.add(o.ok ? 'ok' : 'bad');
+  if(!o.ok) btns[good].classList.add('ok');
+  $('opts').classList.add('locked');
+  S.cur.answered = true;
+  if(!S.rep) S.first[q.id] = o.ok;
+  else if(!o.ok) S.queue.push(q);
+  // Vysvětlení: u chyby co bylo špatně a co je správně, u správné odpovědi proč platí
+  $('fb').innerHTML = o.ok
+    ? '<span class="ok">✓ Správně.</span> '+esc(q.ex)
+    : '<span class="bad">✗ Chyba.</span> Vybral jsi „'+esc(o.v)+'“, správně je „'+esc(q.o[0])+'“.<span class="why">'+esc(q.ex)+'</span>';
+  const n = $('bNext'); n.style.display='inline-flex'; n.focus();
+}
+function finishRound(){
+  S.time = Date.now()-S.t0; stopTimer(); S.phase='done';
+  clearHeadFoot(); renderProg();
+  const total = S.main.length, good = S.main.filter(q => S.first[q.id]).length;
+  const pct = Math.round(good/total*100);
+  const R = pct>=90 ? ['Výborně','var(--ok)'] : pct>=70 ? ['Dobře','var(--info)'] : pct>=50 ? ['Ještě procvičuj','var(--warn)'] : ['Vrať se k taháku','var(--danger)'];
+  const per = S.filter.map(k => { const qs = S.main.filter(q => q.t===k);
+    return qs.length ? '<span><i class="tdot" style="background:'+TOPIC[k].color+'"></i>'+esc(TOPIC[k].name)+' '+qs.filter(q => S.first[q.id]).length+'/'+qs.length+'</span>' : ''; }).join('');
+  $('wBody').innerHTML =
+    '<div class="c-center c-fade">' +
+      '<div class="c-hero ok c-pop">'+SESTA.icon('checkc')+'</div>' +
+      '<h2>Kvíz dokončen</h2>' +
+      '<div class="c-stats">' +
+        '<div class="c-stat"><span class="k">Čas</span><span class="v">'+fmt(S.time)+'</span></div>' +
+        '<div class="c-stat"><span class="k">Úspěšnost</span>'+SESTA.ring(pct, R[1])+'</div>' +
+        '<div class="c-stat"><span class="k">Na první pokus</span><span class="v">'+good+'/'+total+'</span></div>' +
+      '</div>' +
+      '<div style="color:'+R[1]+';font-size:20px;font-weight:700">'+R[0]+'</div>' +
+      '<div class="c-pills">'+per+'</div>' +
+    '</div>';
+  $('wFoot').innerHTML = '<span class="c-hint">Výsledek platí do zavření prohlížeče.</span><span class="c-grow"></span><button class="s-btn" type="button" id="bNew">Nové kolo</button><button class="s-btn pri" type="button" id="bAgain">Zopakovat stejné nastavení</button>';
+  SESTA.animateRings($('wBody'));
+  $('bNew').onclick = toIntro;
+  $('bAgain').onclick = startRound;
+  const h = SESTA.store.get('history', []);
+  h.unshift({ topics: S.filter.map(k => TOPIC[k].name).join(' + '), pct, good, total, time:S.time, date:new Date().toISOString() });
+  SESTA.store.set('history', h.slice(0, 20));
+  renderHist();
+}
+
+/* ---------- Klávesnice ---------- */
+document.addEventListener('keydown', e => {
+  if(SESTA.modalOpen()) return;
+  const tag = (document.activeElement||{}).tagName || '';
+  if(e.key==='Enter'){
+    if(S.phase==='intro'){ e.preventDefault(); return startRound(); }
+    if(S.phase==='between'){ e.preventDefault(); S.phase='task'; return showTask(); }
+    if(S.phase==='task' && S.cur.answered){ e.preventDefault(); return next(); }
+    return;
+  }
+  if(S.phase==='task' && S.cur && !S.cur.answered && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey && tag!=='INPUT'){
+    const i = +e.key-1; if(i < S.cur.opts.length) pick(i);
+  }
+});
+
+/* ---------- napojení na kostru SestaCode a start ---------- */
+SESTA.init({
+  app: 'scratch-booster',
+  panel: '#side',
+  subtitle: () => S.filter.map(k => TOPIC[k].name).join(' + '),
+  shortcuts: [ { label:'Vybrat odpověď', keys:'1 / 2 / 3 / 4' }, { label:'Další otázka', keys:'Enter' } ]
+});
+loadSettings(); renderLeft(); SESTA.cards('#side'); renderIntro();
+</script>
+</body>
+</html>
