@@ -1,4 +1,4 @@
-# SestaCode 1.2 – procvičování programování
+# SestaCode 1.3 – procvičování programování
 
 Rozcestník a aplikace pro žáky ZŠ Šestajovice. Vzhled a kostra vychází z CabiNetu, barva značky je zelená. Běží jako statický web na GitHub Pages, bez serveru, bez přihlašování a bez Firebase.
 
@@ -18,6 +18,10 @@ type-detective/index.html  Type Detective – datové typy
 python/index.html          Python – procvičování Pythonu (dříve SestaCode(Python))
 scratch-booster/index.html Scratch Booster – kvíz ze Scratche
 scratch-booster/questions.js  banka 120 otázek (6 témat × 20), správná odpověď je vždy první
+knowledge/index.html       Knowledge – výklad učiva 4.–9. ročníku, myšlenková mapa, kvíz, PDF
+knowledge/topics.js        seznam ročníků a témat (podle tabulky Informatika 4.–9. ročník), seznam hotových témat
+knowledge/content/<id>.js  obsah jednoho tématu: článek, mapa a 20 otázek
+shared/vendor/             html2canvas 1.4.1 a jsPDF 4.2.1 (licence MIT) pro stažení PDF
 sablona/index.html         šablona pro novou aplikaci (není v seznamu aplikací)
 ```
 
@@ -25,7 +29,7 @@ sablona/index.html         šablona pro novou aplikaci (není v seznamu aplikac�
 
 1. Obsah této složky nahraj do kořene repozitáře.
 2. Settings → Pages → Deploy from a branch → `main` / `(root)`.
-3. Při každé změně ve `shared/` zvyš číslo `?v=1.2.0` u odkazů na sdílené soubory ve všech stránkách, aby prohlížeče nenačítaly starou verzi.
+3. Při každé změně ve `shared/` zvyš číslo `?v=1.3.0` u odkazů na sdílené soubory ve všech stránkách, aby prohlížeče nenačítaly starou verzi.
 
 Aplikace je potřeba zkoušet přes webový server (GitHub Pages nebo `python3 -m http.server`), ne dvojklikem na soubor.
 
@@ -51,3 +55,15 @@ Kostra pozná systém (`SESTA.isMac`, `SESTA.platform`). Zkratky v bublinách a 
 Otázky jsou v `scratch-booster/questions.js`. Každý řádek: téma, otázka, bloky (odsazení 2 mezery, prázdné = bez bloků), čtyři možnosti (správná první, v aplikaci se zamíchají) a vysvětlení.
 Jedno téma = 10 otázek, dvě až tři témata = 15 otázek rozdělených rovnoměrně. Najednou jdou zapnout nejvýš 3 témata.
 Novou otázku stačí připsat do pole k danému tématu; aby kolo fungovalo, musí mít každé téma aspoň 10 otázek.
+
+## Knowledge
+Přehled: ročníky pod sebou, pod každým jeho témata. Hotové téma má článek (1 strana A4 s grafy a náhledy), interaktivní myšlenkovou mapu (klik rozbalí větev) a kvíz.
+Kvíz: 20 otázek na téma, v kole 8 náhodných, chyby se na konci zopakují. Některé otázky mají náhled (list Excelu, schéma).
+PDF: tlačítko Stáhnout PDF v liště článku. Hlavička školy na každé stránce, článek a pak rozbalená mapa, vždy ve světlých barvách.
+Odkaz `knowledge/#excel-funkce` otevře téma rovnou.
+
+Nové téma:
+1. Zkopíruj `knowledge/content/excel-funkce.js` jako `knowledge/content/<id>.js`. Id je název tématu bez diakritiky, malými písmeny, mezery a „•“ jako pomlčka (Python • cykly → `python-cykly`).
+2. Přepiš `lead`, `sections` (nadpis + HTML), `map` (střed, větve, listy) a `quiz` (20 řádků: otázka, náhled nebo '', 4 možnosti se správnou první, vysvětlení).
+3. Přidej id do `KN_READY` v `knowledge/topics.js`.
+Pro obrázky jsou k dispozici pomocníci `K.xl` (list Excelu), `K.bars` (sloupcový graf), `K.flow` (rozhodovací schéma), `K.anatomy` (rozbor zápisu), `K.fns`, `K.pits`, `K.table`.

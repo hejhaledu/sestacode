@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge – SestaCode</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231A7F37'/%3E%3Cpath d='m20 22 6-6-6-6M12 10l-6 6 6 6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('sestacode-rezim')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../shared/sesta.css?v=1.3.0">
+<style>
+/* ===== Knowledge ===== */
+/* barvy větví mapy a grafů (doplněk ke shared/sesta.css) */
+:root{--kn-purple:#8250DF;--kn-purple-soft:#FBEFFF}
+[data-theme="dark"]{--kn-purple:#D2A8FF;--kn-purple-soft:#271A38}
+/* světlé barvy pro PDF, i když je aplikace v tmavém režimu */
+.kn-light{
+  --accent:#116329; --accent-soft:#E3F2E7; --accent-fg:#FFFFFF; --accent-text:#116329;
+  --text:#1F2328; --text-2:#424A53; --muted:#59636E;
+  --bg-app:#FFFFFF; --bg-work:#F6F8FA; --bg-canvas:#FFFFFF; --bg-subtle:#EFF2F5;
+  --border:#D8DEE4; --border-strong:#8C959F;
+  --ok:#1A7F37; --ok-soft:#DAFBE1; --warn:#9A6700; --warn-soft:#FFF8C5; --danger:#CF222E; --danger-soft:#FFEBE9;
+  --info:#0969DA; --info-soft:#DDF4FF; --code-bg:#F6F8FA; --kn-purple:#8250DF; --kn-purple-soft:#FBEFFF;
+  color:var(--text); background:#fff;
+}
+
+/* --- přehled ročníků --- */
+.kn-ov{max-width:1100px;margin:0 auto}
+.kn-ov-h{display:flex;align-items:flex-end;gap:16px;margin:4px 0 22px}
+.kn-ov-h h1{margin:0;font-size:26px;letter-spacing:-.01em}
+.kn-ov-h p{margin:4px 0 0;color:var(--text-2);font-size:14.5px}
+.kn-ov-h .c-badge{margin-left:auto}
+.kn-grade{padding:18px 0 22px;border-top:1px solid var(--border);scroll-margin-top:8px}
+.kn-grade-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.kn-gnum{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-size:20px;font-weight:800;flex:none}
+.kn-grade-h b{font-size:18px}
+.kn-grade-h small{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.kn-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.kn-t{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);cursor:pointer;box-shadow:var(--sh-1);transition:border-color .15s,box-shadow .15s,transform .15s;font:inherit}
+.kn-t:hover:not(.off){border-color:var(--accent);box-shadow:var(--sh-2);transform:translateY(-1px)}
+.kn-t b{font-size:14.5px;line-height:1.3}
+.kn-t span.p{font-size:12.5px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kn-t .st{margin-top:auto;display:flex;gap:6px;padding-top:4px}
+.kn-t.off{cursor:default;box-shadow:none;background:transparent}
+.kn-t.off b{color:var(--text-2)}
+.kn-t.cur{border-color:var(--accent);background:var(--accent-soft)}
+/* --- levý panel --- */
+.kn-terms{display:flex;flex-wrap:wrap;gap:6px}
+.kn-terms span{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--bg-subtle);color:var(--text-2)}
+.kn-goal{font-size:13.5px;line-height:1.5;color:var(--text-2);border-left:3px solid var(--accent);padding:2px 0 2px 10px}
+.kn-toc{display:flex;flex-direction:column;gap:2px}
+.kn-toc button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:transparent;color:var(--text-2);font:500 13.5px var(--font);padding:7px 8px;border-radius:8px;cursor:pointer}
+.kn-toc button:hover{background:var(--bg-subtle);color:var(--text)}
+.kn-toc button i{font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hist div{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text-2);border-top:1px solid var(--border);padding-top:6px}
+.hist div:first-child{border-top:0;padding-top:0}
+.hist b{color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kn-empty{margin:0;font-size:13.5px;color:var(--text-2);line-height:1.5}
+
+/* --- článek --- */
+.kn-art{max-width:860px;margin:0 auto;font-size:15.5px;line-height:1.6;color:var(--text)}
+.kn-art .kn-kick{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.kn-art h1{margin:0 0 8px;font-size:30px;line-height:1.2;letter-spacing:-.015em}
+.kn-lead{font-size:17px;line-height:1.55;color:var(--text-2);margin:0 0 8px}
+.kn-sec{margin-top:26px;scroll-margin-top:12px}
+.kn-sec h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:19px}
+.kn-sec h2 i{font-style:normal;width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-size:14px;flex:none}
+.kn-sec p{margin:10px 0}
+.kn-art code,.kn-tbl code{font-family:var(--mono);font-size:.9em;background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.kn-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:center;margin:14px 0}
+.kn-two > *{min-width:0}
+.kn-two.w46{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
+.kn-two.w40{grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.kn-two.w46 .kn-anat{gap:3px;flex-wrap:nowrap}
+.kn-two.w46 .kn-anat .td{max-width:96px}
+.kn-two.w46 .kn-anat .tt{font-size:22px;padding:8px 10px}
+.kn-two p{margin:0}
+.kn-rem{margin-top:26px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:14px 18px}
+.kn-rem b{display:flex;align-items:center;gap:8px;color:var(--accent-text);font-size:15px;margin-bottom:6px}
+.kn-rem b .s-i{width:18px;height:18px}
+.kn-rem ul{margin:0;padding-left:20px}
+.kn-rem li{margin:3px 0}
+/* tabulka */
+.kn-tbl{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:14px;margin:12px 0}
+.kn-tbl th{background:var(--bg-subtle);text-align:left;font-weight:600;padding:8px 12px;color:var(--text)}
+.kn-tbl td{padding:8px 12px;border-top:1px solid var(--border);vertical-align:top;color:var(--text-2)}
+.kn-tbl td b{color:var(--text)}
+/* anatomie vzorce */
+.kn-anat{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin:8px 0 6px;flex-wrap:wrap}
+.kn-anat .tk{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:22px}
+.kn-anat .tt{font:700 26px/1 var(--mono);padding:10px 12px;border-radius:10px;border:2px solid var(--c);background:var(--cs);color:var(--text)}
+.kn-anat .tk.par .tt{border-color:transparent;background:transparent;padding:10px 2px;color:var(--muted)}
+.kn-anat .tl{font-size:12.5px;font-weight:700;color:var(--c);text-align:center;white-space:nowrap}
+.kn-anat .td{font-size:12px;color:var(--muted);text-align:center;max-width:150px;line-height:1.3}
+/* náhled listu Excelu */
+.kn-xl{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg-app);font-size:13.5px;box-shadow:var(--sh-1)}
+.kn-fx{display:flex;align-items:center;gap:0;border-bottom:1px solid var(--border);background:var(--bg-app);height:32px}
+.kn-fx .ad{width:58px;text-align:center;font:600 12.5px var(--font);color:var(--text-2);border-right:1px solid var(--border);height:100%;display:grid;place-items:center}
+.kn-fx .fi{font:italic 600 13px Georgia,serif;color:var(--muted);padding:0 10px;border-right:1px solid var(--border);height:100%;display:grid;place-items:center}
+.kn-fx .fo{font:500 13px var(--mono);padding:0 10px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kn-xl table{border-collapse:collapse;width:100%;table-layout:fixed}
+.kn-xl th{background:var(--bg-subtle);color:var(--muted);font-weight:600;font-size:12px;height:24px;border:1px solid var(--border);border-top:0}
+.kn-xl th.rn{width:34px}
+.kn-xl td{height:30px;padding:0 8px;border:1px solid var(--border);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kn-xl tr > :first-child{border-left:0} .kn-xl tr > :last-child{border-right:0}
+.kn-xl tr:last-child td,.kn-xl tr:last-child th{border-bottom:0}
+.kn-xl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.kn-xl td.hd{font-weight:600}
+.kn-xl td.hl{background:var(--info-soft);border-color:var(--info)}
+.kn-xl td.sel{border:2px solid var(--accent);font-weight:700}
+.kn-xl td.q{color:var(--muted)}
+.kn-xl td.yes{color:var(--ok);font-weight:600} .kn-xl td.no{color:var(--danger);font-weight:600}
+.kn-xl.sm{max-width:420px;font-size:13px}
+.kn-xl.sm td{height:27px}
+.kn-fig{width:100%;height:auto;display:block}
+.kn-fns{display:flex;flex-direction:column;gap:6px}
+.kn-fns div{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:10px;padding:6px 12px;background:var(--bg-app)}
+.kn-fns code{font-size:12.5px !important;white-space:nowrap;flex:none;width:132px;text-align:center}
+.kn-fns span{flex:1;font-size:13px;color:var(--text-2);line-height:1.3}
+.kn-fns b{font-size:19px;color:var(--accent-text);min-width:38px;text-align:right}
+.kn-pits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.kn-pits div{border:1px solid var(--border);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:3px;background:var(--bg-app)}
+.kn-pits b{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text)}
+.kn-pits b .s-i{width:16px;height:16px;color:var(--warn)}
+.kn-pits span{font-size:13px;color:var(--text-2);line-height:1.4}
+.kn-pits .fx{display:flex;align-items:center;gap:7px;color:var(--text)}
+.kn-pits .fx .s-i{width:15px;height:15px;color:var(--ok);flex:none}
+/* myšlenková mapa */
+.kn-map{margin-top:30px;border:1px solid var(--border);border-radius:16px;background:var(--bg-app);overflow:hidden}
+.kn-map-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.kn-map-h b{font-size:16px}
+.kn-map-h small{color:var(--muted);font-size:12.5px}
+.kn-map-b{padding:18px 12px;overflow-x:auto}
+.kn-map-b svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.kn-map-b [data-b]{cursor:pointer}
+.kn-map-b [data-b]:hover rect{filter:brightness(1.06)}
+
+/* --- kvíz (podle Scratch Boosteru) --- */
+.q{font-size:19px;line-height:1.45;margin:0 0 14px;color:var(--text);font-weight:500}
+.q-img{margin:0 0 6px}
+#fb{flex:1;font-size:15px;line-height:1.5;color:var(--text-2)}
+#fb .ok{color:var(--ok);font-weight:700} #fb .bad{color:var(--danger);font-weight:700}
+#fb .why{display:block;margin-top:4px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{display:flex;align-items:flex-start;gap:14px;text-align:left;background:var(--bg-app);border:1.5px solid var(--border);border-radius:14px;padding:12px 16px;cursor:pointer;transition:all .15s;min-height:54px;box-shadow:var(--sh-1);color:var(--text)}
+.opt:hover{background:var(--bg-subtle);border-color:var(--border-strong)}
+.opt .key{flex:none;width:26px;height:26px;border-radius:8px;background:var(--bg-subtle);font:700 13px var(--mono);display:grid;place-items:center;color:var(--muted);margin-top:1px}
+.opt .val{flex:1;min-width:0;font-size:16px;line-height:1.5}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.ok .key{background:var(--accent);color:var(--accent-fg)}
+.opt.bad{border-color:var(--danger);background:var(--danger-soft)} .opt.bad .key{background:var(--danger);color:#fff}
+.locked .opt{cursor:default} .locked .opt:not(.ok):not(.bad){opacity:.5}
+.headrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* --- PDF (mimo obrazovku) --- */
+.kn-pdf{position:fixed;left:-20000px;top:0;width:794px;font-family:var(--font);-webkit-font-smoothing:antialiased}
+.kn-pdf .pb{padding:0 0 14px}
+.kn-pdf .kn-art{max-width:none;font-size:14px;line-height:1.5}
+.kn-pdf .kn-art h1{font-size:25px;margin-bottom:4px}
+.kn-pdf .kn-lead{font-size:15px;margin:0}
+.kn-pdf .kn-sec h2{font-size:17px;margin-bottom:6px}
+.kn-pdf .kn-sec p{margin:6px 0}
+.kn-pdf .kn-two{margin:8px 0;gap:18px}
+.kn-pdf .kn-tbl{margin:6px 0;font-size:13px}
+.kn-pdf .kn-tbl th,.kn-pdf .kn-tbl td{padding:5px 10px}
+.kn-pdf .kn-xl td{height:25px}
+.kn-pdf .kn-anat{margin:2px 0}
+.kn-pdf .kn-anat .tt{font-size:22px;padding:7px 10px}
+.kn-pdf .kn-rem{padding:10px 16px}
+.kn-pdf .pb{padding:0 0 8px}
+.kn-pdf .kn-pits div{padding:6px 12px;gap:1px}
+.kn-pdf .kn-pits{margin:4px 0}
+.kn-pdf .kn-sec{margin-top:4px}
+.kn-pdf .kn-rem{margin-top:4px}
+.kn-pdf .kn-map{margin-top:0}
+.kn-pdf .kn-xl,.kn-pdf .kn-tbl{box-shadow:none}
+.kn-ph{display:flex;align-items:center;gap:16px;padding:0 0 12px;border-bottom:2px solid var(--accent)}
+.kn-ph img{height:54px;width:auto}
+.kn-ph .sc{line-height:1.35}
+.kn-ph .sc b{font-size:16px;color:var(--text);display:block}
+.kn-ph .sc span{font-size:12.5px;color:var(--muted)}
+.kn-ph .tp{margin-left:auto;text-align:right;line-height:1.35}
+.kn-ph .tp b{display:block;font-size:14px;color:var(--accent-text)}
+.kn-ph .tp span{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="s-main"><div class="c-app">
+  <aside class="c-side" id="side">
+    <section class="c-card" id="card1">
+      <button class="c-card-h" type="button"><span class="c-num">1</span><span class="c-ttl">Ročníky</span><span class="c-meta" id="m1"></span></button>
+      <div class="c-card-b">
+        <span class="c-lbl">Přeskoč na ročník v seznamu témat.</span>
+        <div class="c-opt" id="grades"></div>
+      </div>
+    </section>
+    <section class="c-card" id="card2">
+      <button class="c-card-h" type="button"><span class="c-num">2</span><span class="c-ttl">O tématu</span><span class="c-meta" id="m2"></span></button>
+      <div class="c-card-b" id="about"></div>
+    </section>
+    <section class="c-card" id="card3">
+      <button class="c-card-h" type="button"><span class="c-num">3</span><span class="c-ttl">Poslední výsledky</span><span class="c-meta" id="m3"></span></button>
+      <div class="c-card-b" id="hist"></div>
+    </section>
+  </aside>
+  <section class="c-work">
+    <div class="c-tb" id="tb"></div>
+    <div class="c-area">
+      <div class="c-sheet">
+        <div class="c-sheet-h" id="wHead" style="display:none"></div>
+        <div class="c-sheet-b" id="wBody"></div>
+        <div class="c-sheet-f" id="wFoot"></div>
+      </div>
+    </div>
+  </section>
+</div></main>
+<script src="../shared/apps.js?v=1.3.0"></script>
+<script src="../shared/sesta-shell.js?v=1.3.0"></script>
+<script src="topics.js?v=1.3.0"></script>
+<script>
+'use strict';
+/* =====================================================================
+   Knowledge – výklad učiva informatiky 4.–9. ročníku
+   Struktura: 1) data a stav  2) pomocníci pro obrázky (K.*)  3) myšlenková mapa
+              4) levý panel  5) přehled ročníků  6) článek  7) kvíz  8) PDF  9) start
+   Obsah témat je v content/<id>.js a načítá se, až když se téma otevře.
+   ===================================================================== */
+
+/* ---------- 1) DATA A STAV ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const fmt = ms => SESTA.fmtTime(ms);
+const ROUND = 8;                               // otázek v jednom kole
+const GRADES = window.KN_GRADES.map(gr => ({ g: gr.g, topics: gr.topics.map(([name, terms, goal]) => {
+  const id = slug(name); return { id, g: gr.g, name, terms, goal, ready: window.KN_READY.includes(id) };
+}) }));
+const ALL = GRADES.flatMap(g => g.topics);
+const TOPIC = Object.fromEntries(ALL.map(t => [t.id, t]));
+const S = {
+  view: 'list',            // list | article | quiz
+  topic: null,             // otevřené téma
+  data: null,              // obsah tématu (článek, mapa, kvíz)
+  mapOpen: new Set(),      // rozbalené větve mapy
+  phase: 'intro', main: [], queue: [], pos: 0, rep: false, first: {}, t0: 0, timerId: null, cur: null
+};
+const inRound = () => S.view === 'quiz' && (S.phase === 'task' || S.phase === 'between');
+
+/* ---------- 2) POMOCNÍCI PRO OBRÁZKY ----------
+   Barvy se čtou z CSS proměnných prvku, do kterého se kreslí (obrazovka nebo světlé PDF). */
+function palette(el){
+  const cs = getComputedStyle(el), v = n => cs.getPropertyValue(n).trim();
+  return { accent:v('--accent'), accentSoft:v('--accent-soft'), accentFg:v('--accent-fg'), text:v('--text'), text2:v('--text-2'), muted:v('--muted'),
+    bg:v('--bg-app'), subtle:v('--bg-subtle'), border:v('--border'), ok:v('--ok'), okSoft:v('--ok-soft'), warn:v('--warn'), warnSoft:v('--warn-soft'),
+    danger:v('--danger'), dangerSoft:v('--danger-soft'), info:v('--info'), infoSoft:v('--info-soft'), purple:v('--kn-purple'), purpleSoft:v('--kn-purple-soft') };
+}
+const FONT = "Inter, system-ui, sans-serif";
+function makeK(pal){
+  const K = { c: pal };
+  // Tabulka: hlavička + řádky (HTML)
+  K.table = (head, rows) => '<table class="kn-tbl"><tr>'+head.map(h => '<th>'+esc(h)+'</th>').join('')+'</tr>'+
+    rows.map(r => '<tr>'+r.map(c => '<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+  // Karty funkcí: vzorec, výsledek a co funkce udělá
+  K.fns = items => '<div class="kn-fns">'+items.map(([f, r, d]) => '<div><code>'+esc(f)+'</code><span>'+esc(d)+'</span><b>'+esc(r)+'</b></div>').join('')+'</div>';
+  // Časté chyby: karty 2 × 2 (chyba, co uvidíš, oprava)
+  K.pits = items => '<div class="kn-pits">'+items.map(([e, see, fix]) => '<div><b>'+SESTA.icon('alert')+e+'</b><span>'+see+'</span><span class="fx">'+SESTA.icon('check')+'<span>'+fix+'</span></span></div>').join('')+'</div>';
+  // Rozbor zápisu vzorce: tokeny s popiskem pod sebou
+  K.anatomy = toks => {
+    const cols = [pal.accent, pal.info, pal.purple, pal.warn]; let k = 0;
+    return '<div class="kn-anat">'+toks.map(t => {
+      if(!t.l) return '<div class="tk par"><span class="tt">'+esc(t.t)+'</span></div>';
+      const c = cols[k++ % cols.length], soft = [pal.accentSoft, pal.infoSoft, pal.purpleSoft, pal.warnSoft][(k-1) % 4];
+      return '<div class="tk" style="--c:'+c+';--cs:'+soft+'"><span class="tt">'+esc(t.t)+'</span><span class="tl">'+esc(t.l)+'</span><span class="td">'+esc(t.d)+'</span></div>';
+    }).join('')+'</div>';
+  };
+  // Náhled listu Excelu: rows[0] je řádek 1, hl = zvýrazněná oblast, sel = vybraná buňka se vzorcem
+  K.xl = o => {
+    const cols = o.cols, colIx = L => cols.indexOf(L);
+    const cell = a => { const m = /^([A-Z])(\d+)$/.exec(a); return m ? [colIx(m[1]), +m[2]] : null; };
+    let hl = null;
+    if(o.hl){ const [a, b] = o.hl.split(':'); const p = cell(a), q = cell(b || a); hl = [Math.min(p[0],q[0]), Math.min(p[1],q[1]), Math.max(p[0],q[0]), Math.max(p[1],q[1])]; }
+    const sel = o.sel ? cell(o.sel) : null;
+    const nRows = Math.max(o.rows.length, sel ? sel[1] : 0);
+    let h = '<div class="kn-xl'+(o.sm?' sm':'')+'">';
+    h += '<div class="kn-fx"><span class="ad">'+esc(o.sel||'')+'</span><span class="fi">fx</span><span class="fo">'+esc(o.formula||'')+'</span></div>';
+    h += '<table><tr><th class="rn"></th>'+cols.map(c => '<th>'+c+'</th>').join('')+'</tr>';
+    for(let r = 1; r <= nRows; r++){
+      h += '<tr><th class="rn">'+r+'</th>';
+      cols.forEach((c, ci) => {
+        let v = (o.rows[r-1] || [])[ci]; if(v === undefined) v = '';
+        const cls = [];
+        if(typeof v === 'number') cls.push('n');
+        if(r === 1) cls.push('hd');
+        if(hl && ci >= hl[0] && ci <= hl[2] && r >= hl[1] && r <= hl[3]) cls.push('hl');
+        const isSel = sel && sel[0] === ci && sel[1] === r;
+        if(isSel){ cls.push('sel'); if(v === ''){ if(o.foot){ v = o.foot[1]; cls.push('n'); } else { v = '?'; cls.push('q','n'); } } }
+        if(v === 'splněno') cls.push('yes'); if(v === 'nesplněno') cls.push('no');
+        h += '<td class="'+cls.join(' ')+'">'+esc(v)+'</td>';
+      });
+      h += '</tr>';
+    }
+    return h + '</table></div>';
+  };
+  // Sloupcový graf (SVG) s čárou průměru, největší a nejmenší hodnota barevně
+  K.bars = o => {
+    const W = 380, H = 214, L = 30, R = 8, T = 44, B = 28, vals = o.items.map(i => i[1]);
+    const mx = Math.max(...vals), mn = Math.min(...vals), top = Math.ceil(mx / 10) * 10 + 10;
+    const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - R) / o.items.length;
+    let s = '<svg class="kn-fig" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="'+FONT+'">';
+    s += '<text x="0" y="16" font-size="12.5" font-weight="700" fill="'+pal.text+'">'+esc(o.title)+'</text>';
+    for(let v = 0; v <= top; v += 10){ s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+pal.border+'" stroke-width="1"/>' + (v % 20 === 0 ? '<text x="'+(L-6)+'" y="'+(y(v)+4)+'" font-size="10.5" text-anchor="end" fill="'+pal.muted+'">'+v+'</text>' : ''); }
+    o.items.forEach(([n, v], i) => {
+      const x = L + i * bw + bw * .2, w = bw * .6, col = v === mx ? pal.accent : v === mn ? pal.warn : pal.info;
+      s += '<rect x="'+x+'" y="'+y(v)+'" width="'+w+'" height="'+(y(0)-y(v))+'" rx="4" fill="'+col+'"/>';
+      s += '<text x="'+(x+w/2)+'" y="'+(y(v)-6)+'" font-size="12" font-weight="700" text-anchor="middle" fill="'+pal.text+'">'+v+'</text>';
+      s += '<text x="'+(x+w/2)+'" y="'+(H-B+16)+'" font-size="11.5" text-anchor="middle" fill="'+pal.text2+'">'+esc(n)+'</text>';
+    });
+    if(o.avg != null){
+      s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(o.avg)+'" y2="'+y(o.avg)+'" stroke="'+pal.danger+'" stroke-width="2" stroke-dasharray="6 4"/>';
+      const lx = 124;
+      s += '<line x1="'+lx+'" x2="'+(lx+16)+'" y1="31.5" y2="31.5" stroke="'+pal.danger+'" stroke-width="2" stroke-dasharray="4 3"/>';
+      s += '<text x="'+(lx+21)+'" y="36" font-size="11.5" font-weight="700" fill="'+pal.danger+'">PRŮMĚR '+o.avg+'</text>';
+    }
+    [[pal.accent,'MAX'],[pal.warn,'MIN']].forEach(([c, t], i) => { const lx = 0 + i * 60; s += '<rect x="'+lx+'" y="26" width="11" height="11" rx="3" fill="'+c+'"/><text x="'+(lx+16)+'" y="36" font-size="11.5" font-weight="600" fill="'+pal.text2+'">'+t+'</text>'; });
+    return s + '</svg>';
+  };
+  // Rozhodovací schéma pro KDYŽ (SVG)
+  K.flow = o => {
+    const W = 340, H = 200, cx = W / 2;
+    const id = 'knArr' + (K.n = (K.n || 0) + 1), m = 'url(#' + id + ')';
+    let s = '<svg class="kn-fig" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="'+FONT+'">';
+    s += '<defs><marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+pal.muted+'"/></marker></defs>';
+    s += '<polygon points="'+cx+',6 '+(cx+96)+',60 '+cx+',114 '+(cx-96)+',60" fill="'+pal.purpleSoft+'" stroke="'+pal.purple+'" stroke-width="2"/>';
+    s += '<text x="'+cx+'" y="54" font-size="11" font-weight="600" text-anchor="middle" fill="'+pal.muted+'">podmínka</text>';
+    s += '<text x="'+cx+'" y="73" font-size="15" font-weight="700" text-anchor="middle" fill="'+pal.text+'">'+esc(o.cond)+'</text>';
+    s += '<path d="M'+(cx-96)+' 60 H50 V142" fill="none" stroke="'+pal.muted+'" stroke-width="2" marker-end="'+m+'"/>';
+    s += '<path d="M'+(cx+96)+' 60 H'+(W-50)+' V142" fill="none" stroke="'+pal.muted+'" stroke-width="2" marker-end="'+m+'"/>';
+    s += '<text x="58" y="96" font-size="13" font-weight="700" fill="'+pal.ok+'">ANO</text><text x="58" y="112" font-size="11" fill="'+pal.muted+'">platí</text>';
+    s += '<text x="'+(W-58)+'" y="96" font-size="13" font-weight="700" text-anchor="end" fill="'+pal.danger+'">NE</text><text x="'+(W-58)+'" y="112" font-size="11" text-anchor="end" fill="'+pal.muted+'">neplatí</text>';
+    s += '<rect x="2" y="146" width="140" height="44" rx="10" fill="'+pal.okSoft+'" stroke="'+pal.ok+'" stroke-width="2"/>';
+    s += '<text x="72" y="173" font-size="14" font-weight="700" text-anchor="middle" fill="'+pal.ok+'">'+esc(o.yes)+'</text>';
+    s += '<rect x="'+(W-142)+'" y="146" width="140" height="44" rx="10" fill="'+pal.dangerSoft+'" stroke="'+pal.danger+'" stroke-width="2"/>';
+    s += '<text x="'+(W-72)+'" y="173" font-size="14" font-weight="700" text-anchor="middle" fill="'+pal.danger+'">'+esc(o.no)+'</text>';
+    return s + '</svg>';
+  };
+  return K;
+}
+
+/* ---------- 3) MYŠLENKOVÁ MAPA ----------
+   Uprostřed téma, kolem větve. Klik na větev ji rozbalí nebo sbalí. open = množina indexů rozbalených větví. */
+let measureCtx;
+function textW(t, size, weight){ measureCtx = measureCtx || document.createElement('canvas').getContext('2d'); measureCtx.font = weight+' '+size+'px Inter, system-ui, sans-serif'; return measureCtx.measureText(t).width; }
+function mindmap(map, open, pal){
+  const branchCol = [[pal.accent,pal.accentSoft],[pal.info,pal.infoSoft],[pal.purple,pal.purpleSoft],[pal.warn,pal.warnSoft],[pal.danger,pal.dangerSoft]];
+  const n = map.kids.length, right = map.kids.map((b, i) => i).filter(i => i < Math.ceil(n / 2)), left = map.kids.map((b, i) => i).filter(i => i >= Math.ceil(n / 2));
+  const CH = 52, BH = 38, LH = 30, LGAP = 8, BGAP = 18, X1 = 46, X2 = 34, PAD = 16;
+  const cw = textW(map.label, 17, 700) + 40;
+  const bw = map.kids.map(b => textW(b.label, 14.5, 700) + 58);
+  const lw = map.kids.map(b => Math.max(0, ...(b.kids || []).map(l => textW(l.label, 13, 500) + 26)));
+  const side = ids => ({ bw: Math.max(0, ...ids.map(i => bw[i])), lw: Math.max(0, ...ids.map(i => lw[i])) });
+  const sr = side(right), sl = side(left);
+  const halfR = cw / 2 + X1 + sr.bw + X2 + sr.lw, halfL = cw / 2 + X1 + sl.bw + X2 + sl.lw;
+  const W = Math.ceil(halfL + halfR + PAD * 2), cx = PAD + halfL;
+  const blockH = i => { const k = open.has(i) ? (map.kids[i].kids || []).length : 0; return Math.max(BH, k * LH + (k - 1) * LGAP); };
+  const sideH = ids => ids.reduce((s, i) => s + blockH(i), 0) + BGAP * (ids.length - 1);
+  const H = Math.ceil(Math.max(CH, sideH(right), sideH(left)) + PAD * 2), cy = H / 2;
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" xmlns="http://www.w3.org/2000/svg" font-family="'+FONT+'">';
+  let links = '', nodes = '';
+  const curve = (x1, y1, x2, y2, c, w) => { const mx = (x1 + x2) / 2; return '<path d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'; };
+  [[right, 1, sr], [left, -1, sl]].forEach(([ids, dir, sd]) => {
+    let y0 = cy - sideH(ids) / 2;
+    ids.forEach(i => {
+      const b = map.kids[i], [c, soft] = branchCol[i % branchCol.length], h = blockH(i), by = y0 + h / 2;
+      const bx = dir > 0 ? cx + cw / 2 + X1 : cx - cw / 2 - X1 - bw[i];           // levý okraj větve
+      const isOpen = open.has(i), kids = b.kids || [];
+      links += curve(cx + dir * cw / 2, cy, dir > 0 ? bx : bx + bw[i], by, c, 3);
+      nodes += '<g data-b="'+i+'" role="button" aria-expanded="'+isOpen+'"><rect x="'+bx+'" y="'+(by - BH/2)+'" width="'+bw[i]+'" height="'+BH+'" rx="12" fill="'+soft+'" stroke="'+c+'" stroke-width="2"/>' +
+        '<text x="'+(bx + 14)+'" y="'+(by + 5)+'" font-size="14.5" font-weight="700" fill="'+pal.text+'">'+esc(b.label)+'</text>' +
+        '<circle cx="'+(bx + bw[i] - 17)+'" cy="'+by+'" r="10" fill="'+c+'"/>' +
+        '<text x="'+(bx + bw[i] - 17)+'" y="'+(by + 4.5)+'" font-size="'+(isOpen?16:13)+'" font-weight="700" text-anchor="middle" fill="'+pal.accentFg+'">'+(isOpen ? '−' : kids.length)+'</text></g>';
+      if(isOpen){
+        let ly = by - (kids.length * LH + (kids.length - 1) * LGAP) / 2;
+        kids.forEach(l => {
+          const w = textW(l.label, 13, 500) + 26, lx = dir > 0 ? bx + bw[i] + X2 : bx - X2 - w, lyc = ly + LH / 2;
+          links += curve(dir > 0 ? bx + bw[i] : bx, by, dir > 0 ? lx : lx + w, lyc, c, 1.6);
+          nodes += '<rect x="'+lx+'" y="'+ly+'" width="'+w+'" height="'+LH+'" rx="9" fill="'+pal.bg+'" stroke="'+c+'" stroke-width="1.4"/>' +
+            '<text x="'+(lx + 13)+'" y="'+(lyc + 4.5)+'" font-size="13" font-weight="500" fill="'+pal.text+'">'+esc(l.label)+'</text>';
+          ly += LH + LGAP;
+        });
+      }
+      y0 += h + BGAP;
+    });
+  });
+  nodes += '<rect x="'+(cx - cw/2)+'" y="'+(cy - CH/2)+'" width="'+cw+'" height="'+CH+'" rx="16" fill="'+pal.accent+'"/>' +
+    '<text x="'+cx+'" y="'+(cy + 6)+'" font-size="17" font-weight="700" text-anchor="middle" fill="'+pal.accentFg+'">'+esc(map.label)+'</text>';
+  return s + links + nodes + '</svg>';
+}
+function renderMap(){
+  const box = $('mapBox'); if(!box || !S.data) return;
+  box.innerHTML = mindmap(S.data.map, S.mapOpen, palette(box));
+  box.querySelectorAll('[data-b]').forEach(g => g.addEventListener('click', () => {
+    const i = +g.dataset.b; S.mapOpen.has(i) ? S.mapOpen.delete(i) : S.mapOpen.add(i); renderMap();
+  }));
+}
+
+/* ---------- 4) LEVÝ PANEL ---------- */
+function renderLeft(){
+  const t = S.topic;
+  $('m1').textContent = t ? t.g + '. ročník' : ALL.length + ' témat';
+  $('grades').innerHTML = GRADES.map(g => '<button type="button" data-g="'+g.g+'" class="'+(t && t.g === g.g ? 'on' : '')+'">'+g.g+'. ročník</button>').join('');
+  $('grades').querySelectorAll('button').forEach(b => b.onclick = () => { b.blur(); goList(+b.dataset.g); });
+  if(!t){
+    $('m2').textContent = '';
+    $('about').innerHTML = '<p class="kn-empty">Vyber téma v seznamu. Hotová témata mají článek s obrázky, myšlenkovou mapu a kvíz. Článek si můžeš stáhnout do PDF.</p>';
+  } else {
+    $('m2').textContent = t.name;
+    let h = '<span class="c-lbl">Co zvládneš</span><div class="kn-goal">'+esc(t.goal)+'</div>' +
+      '<span class="c-lbl">Klíčové pojmy</span><div class="kn-terms">'+t.terms.split(/,\s*/).map(x => '<span>'+esc(x)+'</span>').join('')+'</div>';
+    if(S.data && S.view === 'article') h += '<span class="c-lbl">Obsah článku</span><div class="kn-toc">' +
+      S.data.sections.map((s, i) => '<button type="button" data-s="'+i+'"><i>'+(i+1)+'</i>'+esc(s.title)+'</button>').join('') +
+      '<button type="button" data-s="map"><i>'+SESTA.icon('bulb').replace('s-i','s-i" style="width:14px;height:14px')+'</i>Myšlenková mapa</button></div>';
+    $('about').innerHTML = h;
+    $('about').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const el = $(b.dataset.s === 'map' ? 'knMap' : 'sec' + b.dataset.s); el && el.scrollIntoView({ behavior:'smooth', block:'start' }); });
+  }
+  renderHist();
+  if(SESTA.refresh) SESTA.refresh();
+}
+function renderHist(){
+  const all = SESTA.store.get('history', []), h = S.topic ? all.filter(r => r.id === S.topic.id) : all;
+  $('m3').textContent = h.length ? h[0].pct + ' %' : '';
+  $('hist').innerHTML = h.length
+    ? '<div class="hist">'+h.slice(0, 8).map(r => '<div><span>'+esc(S.topic ? new Date(r.date).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'}) : TOPIC[r.id].name)+'</span><b>'+r.pct+' % · '+fmt(r.time)+'</b></div>').join('')+'</div>'
+    : '<p class="kn-empty">Zatím žádný kvíz'+(S.topic ? ' z tohoto tématu' : '')+'. Výsledky platí do zavření prohlížeče.</p>';
+}
+
+/* ---------- lišta ---------- */
+function renderTb(){
+  const tb = $('tb');
+  if(S.view === 'list'){
+    const ready = ALL.filter(t => t.ready).length;
+    tb.innerHTML = '<span class="c-prog">Všechna témata</span><span class="c-badge acc">'+ready+' hotových z '+ALL.length+'</span><span class="c-grow"></span>';
+    return;
+  }
+  let h = '<button class="c-tool ghost" type="button" id="bBack" data-tip="Zpět na seznam témat">'+SESTA.icon('list')+'Témata</button>' +
+    '<div class="c-seg" id="seg"><button type="button" data-v="article" class="'+(S.view==='article'?'on':'')+'">'+SESTA.icon('book')+'Článek</button>' +
+    '<button type="button" data-v="quiz" class="'+(S.view==='quiz'?'on':'')+'">'+SESTA.icon('checkc')+'Kvíz</button></div><span class="c-grow"></span>';
+  if(S.view === 'article') h += '<button class="c-tool" type="button" id="bPdf" data-tip="Stáhnout článek a mapu do PDF">'+SESTA.icon('save')+'Stáhnout PDF</button>';
+  else {
+    if(S.phase === 'task'){
+      const total = S.rep ? S.queue.length : S.main.length;
+      h += '<span class="c-prog">'+(S.rep?'Opakování ':'Otázka ')+'<b>'+(S.pos+1)+'</b> / '+total+'</span>' +
+        '<span class="c-pbar'+(S.rep?' warn':'')+'"><i style="width:'+Math.round(S.pos/total*100)+'%"></i></span>' +
+        '<span class="c-timer" id="timer">'+fmt(Date.now()-S.t0)+'</span><span class="c-tsep"></span>';
+    } else if(S.phase === 'between') h += '<span class="c-timer" id="timer">'+fmt(Date.now()-S.t0)+'</span><span class="c-tsep"></span>';
+    h += '<button class="c-tool" type="button" id="bNewTb">'+SESTA.icon(inRound()?'refresh':'play')+(inRound()?'Nové kolo':'Začít kvíz')+'</button>';
+  }
+  tb.innerHTML = h;
+  $('bBack').onclick = () => guard(() => goList());
+  tb.querySelectorAll('#seg button').forEach(b => b.onclick = () => { b.blur(); if(b.dataset.v !== S.view) guard(() => b.dataset.v === 'article' ? showArticle() : showQuiz()); });
+  if($('bPdf')) $('bPdf').onclick = exportPdf;
+  if($('bNewTb')) $('bNewTb').onclick = e => { e.currentTarget.blur(); inRound() ? ask(startRound) : startRound(); };
+}
+async function ask(action){
+  const ok = await SESTA.confirm({ title:'Začít nové kolo?', text:'Rozpracované kolo se zahodí a otázky se vylosují znovu.', ok:'Začít nové kolo' });
+  if(ok) action();
+}
+// Odchod z rozpracovaného kola se zeptá
+async function guard(action){
+  if(inRound()){
+    const ok = await SESTA.confirm({ title:'Odejít z kvízu?', text:'Rozpracované kolo se zahodí.', ok:'Odejít' });
+    if(!ok) return;
+  }
+  stopTimer(); S.phase = 'intro'; action();
+}
+function setFoot(html){ $('wFoot').innerHTML = html || ''; }
+function setHead(html){ $('wHead').innerHTML = html || ''; $('wHead').style.display = html ? '' : 'none'; }
+
+/* ---------- 5) PŘEHLED ROČNÍKŮ ---------- */
+function goList(grade){
+  S.view = 'list'; S.topic = null; S.data = null;
+  SESTA.store.set('last', null); history.replaceState(null, '', location.pathname);
+  setHead(''); setFoot(''); renderTb(); renderLeft();
+  $('wBody').innerHTML = '<div class="kn-ov c-fade">' +
+    '<div class="kn-ov-h"><div><h1>Informatika 4.–9. ročník</h1><p>Vyber téma. U každého najdeš vysvětlení učiva, myšlenkovou mapu a kvíz.</p></div></div>' +
+    GRADES.map(g => '<section class="kn-grade" id="g'+g.g+'"><div class="kn-grade-h"><span class="kn-gnum">'+g.g+'.</span><div><b>'+g.g+'. ročník</b><small>'+g.topics.length+' témat · hotová '+g.topics.filter(t => t.ready).length+'</small></div></div>' +
+      '<div class="kn-topics">'+g.topics.map(t => '<button type="button" class="kn-t'+(t.ready?'':' off')+'" data-id="'+t.id+'"'+(t.ready?'':' disabled')+'>' +
+        '<b>'+esc(t.name)+'</b><span class="p">'+esc(t.terms)+'</span>' +
+        '<span class="st">'+(t.ready ? '<span class="c-badge acc">Článek</span><span class="c-badge acc">Kvíz</span>' : '<span class="c-badge">Připravujeme</span>')+'</span></button>').join('')+'</div></section>').join('') +
+  '</div>';
+  $('wBody').querySelectorAll('.kn-t[data-id]').forEach(b => b.onclick = () => openTopic(b.dataset.id));
+  if(grade) $('g' + grade).scrollIntoView({ behavior:'smooth', block:'start' }); else $('wBody').scrollTop = 0;
+}
+
+/* ---------- 6) ČLÁNEK ---------- */
+const loaded = {};
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function openTopic(id, view = 'article'){
+  const t = TOPIC[id]; if(!t || !t.ready) return;
+  if(!window.KN_CONTENT || !window.KN_CONTENT[id]){
+    try { await loadScript('content/' + id + '.js?v=1.3.0'); }
+    catch(e){ SESTA.toast('Téma se nepodařilo načíst. Zkus obnovit stránku.', { kind:'err' }); return; }
+  }
+  S.topic = t; S.mapOpen = new Set(); S.phase = 'intro';
+  S.build = window.KN_CONTENT[id];
+  S.data = S.build(makeK(palette($('wBody'))));
+  SESTA.store.set('last', { id, view });
+  history.replaceState(null, '', '#' + id);
+  SESTA.openCard('#card2', true);
+  view === 'quiz' ? showQuiz() : showArticle();
+}
+function articleHtml(d, t, K){
+  return '<div class="kn-kick"><span class="c-badge acc">'+t.g+'. ročník</span><span class="c-badge">Informatika</span></div>' +
+    '<h1>'+esc(t.name)+'</h1><p class="kn-lead">'+d.lead+'</p>' +
+    d.sections.map((s, i) => '<section class="kn-sec" id="sec'+i+'"><h2><i>'+(i+1)+'</i>'+esc(s.title)+'</h2>'+s.html+'</section>').join('');
+}
+function showArticle(){
+  S.view = 'article'; stopTimer();
+  // obrázky se kreslí v barvách aktuálního režimu
+  S.data = S.build(makeK(palette($('wBody'))));
+  setHead(''); setFoot(''); renderTb(); renderLeft();
+  $('wBody').innerHTML = '<article class="kn-art c-fade">' + articleHtml(S.data, S.topic) +
+    '<section class="kn-map" id="knMap"><div class="kn-map-h">'+SESTA.icon('bulb')+'<div><b>Myšlenková mapa</b><br><small>Klikni na větev a rozbalí se.</small></div><span class="c-grow" style="flex:1"></span>' +
+    '<button class="c-tool" type="button" id="bMapAll">'+SESTA.icon('plus')+'Rozbalit vše</button><button class="c-tool" type="button" id="bMapNone">'+SESTA.icon('minus')+'Sbalit vše</button></div>' +
+    '<div class="kn-map-b" id="mapBox"></div></section>' +
+    '<div class="c-btns" style="justify-content:center;margin:28px 0 8px"><button class="s-btn pri lg" type="button" id="bToQuiz">Vyzkoušej se v kvízu</button></div>' +
+  '</article>';
+  $('wBody').scrollTop = 0;
+  $('bMapAll').onclick = () => { S.data.map.kids.forEach((b, i) => S.mapOpen.add(i)); renderMap(); };
+  $('bMapNone').onclick = () => { S.mapOpen.clear(); renderMap(); };
+  $('bToQuiz').onclick = showQuiz;
+  SESTA.store.set('last', { id:S.topic.id, view:'article' });
+  renderMap();
+}
+
+/* ---------- 7) KVÍZ ---------- */
+// 20 otázek na téma, v kole 8 náhodných, chyby se na konci opakují (chyba v opakování jde na konec fronty)
+const questions = () => S.data.quiz.map((r, i) => ({ id: S.topic.id + ':' + i, q: r[0], img: r[1], o: r[2], ex: r[3] }));
+function stopTimer(){ if(S.timerId){ clearInterval(S.timerId); S.timerId = null; } }
+function showQuiz(){
+  S.view = 'quiz'; S.phase = 'intro'; stopTimer();
+  SESTA.store.set('last', { id:S.topic.id, view:'quiz' });
+  setHead(''); renderTb(); renderLeft();
+  setFoot('');
+  $('wBody').innerHTML =
+    '<div class="c-center c-fade">' +
+      '<div class="c-hero">'+SESTA.icon('checkc')+'</div>' +
+      '<h2>Kvíz: '+esc(S.topic.name)+'</h2>' +
+      '<p class="sub">'+ROUND+' náhodných otázek z '+S.data.quiz.length+'. Otázky, ve kterých uděláš chybu, si na konci zopakuješ.</p>' +
+      '<div class="c-btns"><button class="s-btn lg" type="button" id="bArt">Nejdřív si přečtu článek</button><button class="s-btn pri lg" type="button" id="bStart">Začít</button></div>' +
+      '<p class="c-hint">Ovládání: myš, klávesy <kbd class="c-k">1</kbd>–<kbd class="c-k">4</kbd> pro výběr odpovědi a <kbd class="c-k">Enter</kbd> pro pokračování.</p>' +
+    '</div>';
+  $('bStart').onclick = startRound;
+  $('bArt').onclick = showArticle;
+}
+function startRound(){
+  S.data = S.build(makeK(palette($('wBody'))));
+  S.main = shuffle(questions()).slice(0, ROUND); S.queue = S.main.slice(); S.pos = 0; S.rep = false; S.first = {};
+  S.t0 = Date.now(); stopTimer();
+  S.timerId = setInterval(() => { const el = $('timer'); if(el) el.textContent = fmt(Date.now() - S.t0); }, 500);
+  S.phase = 'task'; showTask();
+}
+function next(){
+  S.pos++;
+  if(S.pos < S.queue.length) return showTask();
+  if(!S.rep){
+    const wrong = S.main.filter(q => !S.first[q.id]);
+    if(wrong.length){ S.rep = true; S.queue = shuffle(wrong); S.pos = 0; S.phase = 'between'; return renderBetween(wrong.length); }
+  }
+  finishRound();
+}
+function renderBetween(n){
+  setHead(''); setFoot(''); renderTb();
+  const word = n === 1 ? 'otázku' : (n < 5 ? 'otázky' : 'otázek');
+  $('wBody').innerHTML =
+    '<div class="c-center c-fade">' +
+      '<div class="c-hero warn">'+SESTA.icon('refresh')+'</div>' +
+      '<h2>Prvních '+S.main.length+' otázek je hotovo</h2>' +
+      '<p class="sub">Ještě zopakujeme '+n+' '+word+', ve kterých byla chyba. Čas běží dál.</p>' +
+      '<div class="c-btns"><button class="s-btn pri lg" type="button" id="bCont">Pokračovat</button></div>' +
+    '</div>';
+  $('bCont').onclick = () => { S.phase = 'task'; showTask(); };
+}
+function showTask(){
+  const q = S.queue[S.pos];
+  S.cur = { q, answered:false, opts: shuffle(q.o.map((v, i) => ({ v, ok: i === 0 }))) };
+  renderTb();
+  setHead('<div class="headrow"><span class="c-badge acc">Kvíz</span><span class="c-badge">'+S.topic.g+'. ročník · '+esc(S.topic.name)+'</span>'+(S.rep?'<span class="c-badge warn">Opakování</span>':'')+'</div>');
+  setFoot('<div id="fb"></div><button class="s-btn pri" type="button" id="bNext" style="display:none">Další otázka</button>');
+  $('bNext').onclick = next;
+  const one = S.cur.opts.some(o => o.v.length > 30);
+  $('wBody').innerHTML = '<div class="c-fade"><p class="q">'+esc(q.q)+'</p>' + (q.img ? '<div class="q-img">'+q.img+'</div>' : '') +
+    '<div class="opts'+(one?' one':'')+'" id="opts">' + S.cur.opts.map((o, i) =>
+      '<button type="button" class="opt" data-i="'+i+'"><span class="key">'+(i+1)+'</span><span class="val">'+esc(o.v)+'</span></button>').join('') + '</div></div>';
+  $('wBody').scrollTop = 0;
+  $('opts').querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+}
+function pick(i){
+  if(S.cur.answered) return;
+  const q = S.cur.q, o = S.cur.opts[i], good = S.cur.opts.findIndex(x => x.ok);
+  const btns = $('opts').querySelectorAll('.opt');
+  btns[i].classList.add(o.ok ? 'ok' : 'bad');
+  if(!o.ok) btns[good].classList.add('ok');
+  $('opts').classList.add('locked');
+  S.cur.answered = true;
+  if(!S.rep) S.first[q.id] = o.ok;
+  else if(!o.ok) S.queue.push(q);
+  $('fb').innerHTML = o.ok
+    ? '<span class="ok">✓ Správně.</span> '+esc(q.ex)
+    : '<span class="bad">✗ Chyba.</span> Vybral jsi „'+esc(o.v)+'“, správně je „'+esc(q.o[0])+'“.<span class="why">'+esc(q.ex)+'</span>';
+  const n = $('bNext'); n.style.display = 'inline-flex'; n.focus();
+}
+function finishRound(){
+  const time = Date.now() - S.t0; stopTimer(); S.phase = 'done';
+  setHead(''); renderTb();
+  const total = S.main.length, good = S.main.filter(q => S.first[q.id]).length, pct = Math.round(good / total * 100);
+  const R = pct>=90 ? ['Výborně','var(--ok)'] : pct>=70 ? ['Dobře','var(--info)'] : pct>=50 ? ['Ještě procvičuj','var(--warn)'] : ['Vrať se k článku','var(--danger)'];
+  $('wBody').innerHTML =
+    '<div class="c-center c-fade">' +
+      '<div class="c-hero ok c-pop">'+SESTA.icon('checkc')+'</div>' +
+      '<h2>Kvíz dokončen</h2>' +
+      '<div class="c-stats">' +
+        '<div class="c-stat"><span class="k">Čas</span><span class="v">'+fmt(time)+'</span></div>' +
+        '<div class="c-stat"><span class="k">Úspěšnost</span>'+SESTA.ring(pct, R[1])+'</div>' +
+        '<div class="c-stat"><span class="k">Na první pokus</span><span class="v">'+good+'/'+total+'</span></div>' +
+      '</div>' +
+      '<div style="color:'+R[1]+';font-size:20px;font-weight:700">'+R[0]+'</div>' +
+      '<div class="c-pills"><span>'+S.topic.g+'. ročník · '+esc(S.topic.name)+'</span></div>' +
+    '</div>';
+  setFoot('<span class="c-hint">Výsledek platí do zavření prohlížeče.</span><span class="c-grow"></span><button class="s-btn" type="button" id="bArt2">Zpět na článek</button><button class="s-btn pri" type="button" id="bAgain">Nové kolo</button>');
+  SESTA.animateRings($('wBody'));
+  $('bArt2').onclick = showArticle;
+  $('bAgain').onclick = startRound;
+  const h = SESTA.store.get('history', []);
+  h.unshift({ id:S.topic.id, pct, good, total, time, date:new Date().toISOString() });
+  SESTA.store.set('history', h.slice(0, 30));
+  renderHist();
+}
+
+/* ---------- 8) PDF ----------
+   Článek a rozbalená mapa se vykreslí mimo obrazovku ve světlých barvách, po blocích se převedou na obrázky
+   (html2canvas) a poskládají na stránky A4 (jsPDF). Hlavička školy je na každé stránce. */
+let pdfLibs = null, fontCss = null;
+const libs = () => pdfLibs = pdfLibs || Promise.all([loadScript('../shared/vendor/html2canvas.min.js?v=1.4.1'), loadScript('../shared/vendor/jspdf.umd.min.js?v=4.2.1')]);
+async function fontFaces(){
+  if(fontCss) return fontCss;
+  const toB64 = buf => { let s = '', b = new Uint8Array(buf); for(let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+  const parts = await Promise.all([400, 500, 600, 700].map(async w => {
+    const r = await fetch('../shared/fonts/inter-' + w + '.woff'); return '@font-face{font-family:Inter;font-weight:' + w + ';src:url(data:font/woff;base64,' + toB64(await r.arrayBuffer()) + ') format("woff")}';
+  }));
+  return fontCss = parts.join('');
+}
+// SVG s vloženým písmem → obrázek, aby html2canvas vykreslil správné písmo
+async function svgToImg(svg){
+  const vb = svg.viewBox.baseVal, w = svg.getBoundingClientRect().width || vb.width, c = svg.cloneNode(true);
+  c.setAttribute('width', vb.width); c.setAttribute('height', vb.height);
+  const st = document.createElementNS('http://www.w3.org/2000/svg', 'style'); st.textContent = await fontFaces(); c.insertBefore(st, c.firstChild);
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+  await img.decode();
+  img.style.width = w + 'px'; img.style.height = (w * vb.height / vb.width) + 'px'; img.style.display = 'block'; img.style.margin = svg.parentElement.classList.contains('kn-map-b') ? '0 auto' : '0';
+  svg.replaceWith(img);
+}
+async function exportPdf(){
+  const btn = $('bPdf'); if(btn){ btn.disabled = true; }
+  const t = S.topic;
+  try {
+    await libs(); await document.fonts.ready;
+    const wrap = document.createElement('div'); wrap.className = 'kn-pdf kn-light'; document.body.appendChild(wrap);
+    const K = makeK(palette(wrap)), d = S.build(K);
+    const all = new Set(d.map.kids.map((b, i) => i));
+    wrap.innerHTML =
+      '<div class="pb" id="pdfHead"><div class="kn-ph"><img src="../shared/logo-skoly.png" alt=""><div class="sc"><b>Základní škola Šestajovice</b><span>Informatika · '+t.g+'. ročník</span></div>' +
+        '<div class="tp"><b>'+esc(t.name)+'</b><span>SestaCode Knowledge</span></div></div></div>' +
+      '<div class="kn-art">' +
+        '<div class="pb"><h1>'+esc(t.name)+'</h1><p class="kn-lead">'+d.lead+'</p></div>' +
+        d.sections.map((s, i) => '<div class="pb"><section class="kn-sec"><h2><i>'+(i+1)+'</i>'+esc(s.title)+'</h2>'+s.html+'</section></div>').join('') +
+        '<div class="pb"><section class="kn-map"><div class="kn-map-h">'+SESTA.icon('bulb')+'<b>Myšlenková mapa</b></div><div class="kn-map-b">'+mindmap(d.map, all, K.c)+'</div></section></div>' +
+      '</div>';
+    await Promise.all([...wrap.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+    for(const svg of [...wrap.querySelectorAll('svg.kn-fig, .kn-map-b svg')]) await svgToImg(svg);
+    const shot = el => html2canvas(el, { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: true });
+    const blocks = [...wrap.querySelectorAll('.pb')];
+    const canv = []; for(const b of blocks) canv.push(await shot(b));
+    wrap.remove();
+    const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit:'mm', format:'a4', orientation:'portrait' });
+    const PW = 210, PH = 297, M = 12, CW = PW - 2 * M, BOT = PH - 13;
+    const mm = c => c.height * CW / c.width;
+    const head = canv.shift(), headH = mm(head);
+    let y = 0;
+    const page = first => { if(!first) pdf.addPage(); pdf.addImage(head.toDataURL('image/png'), 'PNG', M, M, CW, headH); y = M + headH + 4; };
+    page(true);
+    canv.forEach(c => {
+      let w = CW, h = mm(c);
+      const room = BOT - (M + headH + 4);
+      if(h > room){ w = CW * room / h; h = room; }                // příliš vysoký blok (mapa) se zmenší
+      if(y + h > BOT) page(false);
+      pdf.addImage(c.toDataURL('image/png'), 'PNG', M + (CW - w) / 2, y, w, h);
+      y += h;
+    });
+    const n = pdf.getNumberOfPages();
+    for(let i = 1; i <= n; i++){ pdf.setPage(i); pdf.setFontSize(8.5); pdf.setTextColor(120); pdf.text('SestaCode Knowledge', M, PH - 8); pdf.text(i + ' / ' + n, PW - M, PH - 8, { align:'right' }); }
+    const name = 'Informatika_' + t.g + '_' + t.id.replace(/-/g, '_') + '.pdf';
+    pdf.save(name);
+    SESTA.toast('Staženo: ' + name, { kind:'ok' });
+  } catch(e){
+    console.error(e);
+    document.querySelectorAll('.kn-pdf').forEach(x => x.remove());
+    SESTA.toast('PDF se nepodařilo vytvořit. Zkus to znovu.', { kind:'err' });
+  } finally { if(btn) btn.disabled = false; }
+}
+
+/* ---------- Klávesnice ---------- */
+document.addEventListener('keydown', e => {
+  if(SESTA.modalOpen() || S.view !== 'quiz') return;
+  const tag = (document.activeElement || {}).tagName || '';
+  if(e.key === 'Enter'){
+    if(S.phase === 'intro'){ e.preventDefault(); return startRound(); }
+    if(S.phase === 'between'){ e.preventDefault(); S.phase = 'task'; return showTask(); }
+    if(S.phase === 'task' && S.cur.answered){ e.preventDefault(); return next(); }
+    return;
+  }
+  if(S.phase === 'task' && S.cur && !S.cur.answered && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey && tag !== 'INPUT'){
+    const i = +e.key - 1; if(i < S.cur.opts.length) pick(i);
+  }
+});
+
+/* ---------- 9) NAPOJENÍ NA KOSTRU A START ---------- */
+SESTA.init({
+  app: 'knowledge',
+  panel: '#side',
+  subtitle: () => S.topic ? S.topic.g + '. ročník · ' + S.topic.name : '',
+  onTheme: () => { if(S.view === 'article'){ const top = $('wBody').scrollTop; showArticle(); $('wBody').scrollTop = top; } else if(S.view === 'quiz' && S.phase === 'task' && S.data){ /* náhledy se překreslí u další otázky */ } },
+  shortcuts: [ { label:'Vybrat odpověď v kvízu', keys:'1 / 2 / 3 / 4' }, { label:'Další otázka', keys:'Enter' } ]
+});
+SESTA.cards('#side');
+// Odkaz #id otevře téma rovnou (např. knowledge/#excel-funkce), jinak poslední otevřené téma
+const start = location.hash.slice(1) || (SESTA.store.get('last', null) || {}).id;
+const lastView = (SESTA.store.get('last', null) || {}).view;
+if(start && TOPIC[start] && TOPIC[start].ready) { goList(); openTopic(start, lastView === 'quiz' && !location.hash ? 'quiz' : 'article'); }
+else goList();
+</script>
+</body>
+</html>

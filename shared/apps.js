@@ -16,7 +16,7 @@
 window.SESTA = window.SESTA || {};
 SESTA.brand = {
   name: 'SestaCode',
-  version: '1.2',
+  version: '1.3',
   year: 2026,
   tagline: 'Procvičování programování',
   school: 'Základní škola Šestajovice, okres Praha-východ',
@@ -57,5 +57,11 @@ SESTA.apps = [
     desc: 'Kvíz ze Scratche',
     long: 'Kvízové otázky ze Scratche: pohyb, vzhled, řízení, klony, proměnné a vlastní bloky. Namíchej až 3 témata, chyby si na konci zopakuješ.',
     version: '1.2', year: 2026
+  },
+  {
+    id: 'knowledge', name: 'Knowledge', path: 'knowledge/', icon: 'book',
+    desc: 'Výklad učiva a kvízy',
+    long: 'Učivo informatiky 4.–9. ročníku: vysvětlení s obrázky, myšlenková mapa a kvíz ke každému tématu. Článek si stáhneš do PDF.',
+    version: '1.3', year: 2026
   }
 ];
