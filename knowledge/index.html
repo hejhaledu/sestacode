@@ -76,7 +76,7 @@
 .kn-two.w46 .kn-anat .tt{font-size:22px;padding:8px 10px}
 .kn-two p{margin:0}
 .kn-rem{margin-top:26px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:14px 18px}
-.kn-rem b{display:flex;align-items:center;gap:8px;color:var(--accent-text);font-size:15px;margin-bottom:6px}
+.kn-rem > b{display:flex;align-items:center;gap:8px;color:var(--accent-text);font-size:15px;margin-bottom:6px}
 .kn-rem b .s-i{width:18px;height:18px}
 .kn-rem ul{margin:0;padding-left:20px}
 .kn-rem li{margin:3px 0}
@@ -120,9 +120,9 @@
 .kn-fns b{font-size:19px;color:var(--accent-text);min-width:38px;text-align:right}
 .kn-pits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 .kn-pits div{border:1px solid var(--border);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:3px;background:var(--bg-app)}
-.kn-pits b{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text)}
+.kn-pits > div > b{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text)}
 .kn-pits b .s-i{width:16px;height:16px;color:var(--warn)}
-.kn-pits span{font-size:13px;color:var(--text-2);line-height:1.4}
+.kn-pits > div > span{font-size:13px;color:var(--text-2);line-height:1.4}
 .kn-pits .fx{display:flex;align-items:center;gap:7px;color:var(--text)}
 .kn-pits .fx .s-i{width:15px;height:15px;color:var(--ok);flex:none}
 /* myšlenková mapa */
@@ -134,6 +134,83 @@
 .kn-map-b svg{display:block;margin:0 auto;max-width:100%;height:auto}
 .kn-map-b [data-b]{cursor:pointer}
 .kn-map-b [data-b]:hover rect{filter:brightness(1.06)}
+
+
+/* okno aplikace */
+.kn-win{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg-app);box-shadow:var(--sh-1);font-size:13.5px}
+.kn-win-t{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:var(--bg-subtle);border-bottom:1px solid var(--border)}
+.kn-win-t i{width:10px;height:10px;border-radius:50%;background:var(--border-strong);opacity:.6}
+.kn-win-t span{margin-left:8px;font-size:12.5px;font-weight:600;color:var(--text-2)}
+.kn-win-r{display:flex;gap:2px;padding:4px 10px;border-bottom:1px solid var(--border);background:var(--bg-app)}
+.kn-win-r span{font-size:12px;padding:3px 9px;border-radius:6px;color:var(--text-2)}
+.kn-win-r span.on{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.kn-win-b{padding:12px 14px;color:var(--text)}
+.kn-win-b .row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px}
+.kn-win-b .row.on{background:var(--info-soft)}
+.kn-win-b .muted{color:var(--muted)}
+.kn-win-b .btn{display:inline-block;padding:4px 12px;border-radius:7px;background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:12.5px}
+.kn-win-b .btn.out{background:transparent;color:var(--text);border:1px solid var(--border)}
+.kn-fi{display:inline-grid;place-items:center;width:26px;height:20px;border-radius:4px;font:700 8px var(--font);color:#fff;background:var(--info);flex:none;letter-spacing:.02em}
+.kn-fi.d{background:#E3A008;border-radius:2px 6px 4px 4px} .kn-fi.t{background:#2B579A} .kn-fi.a{background:var(--kn-purple)} .kn-fi.v{background:var(--danger)} .kn-fi.p{background:#B30B00} .kn-fi.x{background:#217346}
+/* kroky a řetěz */
+.kn-steps,.kn-chain{display:flex;align-items:stretch;gap:6px;margin:12px 0;flex-wrap:wrap}
+.kn-steps > div,.kn-chain > div{flex:1 1 0;min-width:110px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg-app);display:flex;flex-direction:column;gap:3px}
+.kn-steps i{font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-size:12px;font-weight:700}
+.kn-steps > div > b,.kn-chain > div > b{font-size:14px;line-height:1.3}
+.kn-steps > div > span,.kn-chain > div > span{font-size:12.5px;color:var(--text-2);line-height:1.35}
+.kn-steps em,.kn-chain em{font-style:normal;align-self:center;color:var(--muted);font-weight:700}
+.kn-chain > div{text-align:center;align-items:center;justify-content:center;border-color:var(--info);background:var(--info-soft)}
+/* porovnání */
+.kn-vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.kn-vs > div{border:1.5px solid var(--info);border-radius:12px;padding:10px 14px;background:var(--bg-app)}
+.kn-vs > div.b{border-color:var(--kn-purple)}
+.kn-vs > div > b{display:block;font-size:15px;margin-bottom:4px;color:var(--info)}
+.kn-vs > .b > b{color:var(--kn-purple)}
+.kn-vs li b{color:var(--text)}
+.kn-vs ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2)}
+.kn-vs li{margin:2px 0}
+/* karty pojmů */
+.kn-cards{display:grid;gap:8px;margin:12px 0}
+.kn-cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))} .kn-cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))} .kn-cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kn-cards > div{border:1px solid var(--border);border-radius:12px;padding:9px 12px;background:var(--bg-app);display:flex;flex-direction:column;gap:3px}
+.kn-cards .k{align-self:flex-start;font:700 12px var(--mono);padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent-text)}
+.kn-cards > div > b{font-size:14px;line-height:1.3}
+.kn-cards > div > span:not(.k){font-size:13px;color:var(--text-2);line-height:1.4}
+/* slovníček */
+.kn-dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 14px;margin:10px 0;font-size:14px}
+.kn-dl dt{font-weight:700;color:var(--text)}
+.kn-dl dd{margin:0;color:var(--text-2)}
+/* poznámka */
+.kn-note{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--accent-soft);border:1px solid var(--accent);font-size:14px;line-height:1.5}
+.kn-note .s-i{width:18px;height:18px;color:var(--accent-text);flex:none;margin-top:2px}
+.kn-note.warn{background:var(--warn-soft);border-color:var(--warn)} .kn-note.warn .s-i{color:var(--warn)}
+/* klávesy */
+.kn-keys{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.kn-keys kbd{font:600 12.5px var(--font);padding:2px 8px;border-radius:6px;border:1px solid var(--border-strong);border-bottom-width:3px;background:var(--bg-app);color:var(--text)}
+.kn-keys span{color:var(--muted);font-size:12px}
+/* kód */
+.kn-code{font:500 13.5px/1.55 var(--mono);background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:10px 0;white-space:pre;overflow-x:auto;color:var(--c-var)}
+.kn-code .kw{color:var(--c-kw)} .kn-code .fn{color:var(--c-fn)} .kn-code .st{color:var(--c-str)} .kn-code .nu{color:var(--c-num)} .kn-code .cm{color:var(--c-cm)}
+.kn-code.out{background:#0D1117;color:#E6EDF3;border-color:#30363D}
+.kn-light .kn-code{--c-str:#116329;--c-fn:#0550AE;--c-kw:#CF222E;--c-num:#953800;--c-cm:#6E7781;--c-var:#1F2328}
+/* pixely */
+.kn-pix{display:grid;gap:1px;background:var(--border);border:1px solid var(--border);width:max-content}
+.kn-pix i{aspect-ratio:1;display:block}
+/* Scratch */
+.sb-wrap{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.sb-blk{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 12px;border-radius:5px;color:#fff;font:600 13px/1.2 var(--font);white-space:nowrap}
+.sb-row{display:flex;margin-bottom:2px}
+.sb-hat{border-radius:16px 16px 5px 5px;padding-top:8px}
+.sb-c{display:inline-flex;flex-direction:column;margin-bottom:2px}
+.sb-c > .sb-blk{border-radius:5px 5px 5px 0}
+.sb-c .sb-mid{border-radius:0 5px 5px 0;min-height:24px}
+.sb-c .sb-body{display:flex;flex-direction:column;border-left:14px solid;padding:2px 0;min-height:14px}
+.sb-c .sb-end{height:12px;width:56px;border-radius:0 0 5px 5px}
+.sb-num{display:inline-block;background:#fff;color:#575E75;border-radius:999px;padding:1px 8px;font-weight:600;min-width:14px;text-align:center}
+.sb-op{display:inline-block;background:rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:2px 8px;border:1px solid rgba(0,0,0,.15)}
+.sb-bool{display:inline-block;background:rgba(0,0,0,.18);padding:2px 10px;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
+.sb-gap{height:10px}
+.sb-txt{display:inline-block;background:#fff;color:#575E75;border-radius:4px;padding:1px 7px;font-weight:600}
 
 /* --- kvíz (podle Scratch Boosteru) --- */
 .q{font-size:19px;line-height:1.45;margin:0 0 14px;color:var(--text);font-weight:500}
@@ -168,6 +245,8 @@
 .kn-pdf .kn-anat .tt{font-size:22px;padding:7px 10px}
 .kn-pdf .kn-rem{padding:10px 16px}
 .kn-pdf .pb{padding:0 0 8px}
+.kn-pdf .pb .kn-sec > *:first-child:not(h2){margin-top:0}
+.kn-pdf .pb .kn-sec > *:last-child{margin-bottom:0}
 .kn-pdf .kn-pits div{padding:6px 12px;gap:1px}
 .kn-pdf .kn-pits{margin:4px 0}
 .kn-pdf .kn-sec{margin-top:4px}
@@ -344,8 +423,129 @@ function makeK(pal){
     s += '<text x="'+(W-72)+'" y="173" font-size="14" font-weight="700" text-anchor="middle" fill="'+pal.danger+'">'+esc(o.no)+'</text>';
     return s + '</svg>';
   };
+  // Okno aplikace: titulek, volitelně karty pásu (tabs) a obsah
+  K.win = (title, body, o = {}) => '<div class="kn-win"><div class="kn-win-t"><i></i><i></i><i></i><span>'+esc(title)+'</span></div>' +
+    (o.tabs ? '<div class="kn-win-r">'+o.tabs.map((t, i) => '<span class="'+(o.on === i ? 'on' : '')+'">'+esc(t)+'</span>').join('')+'</div>' : '') +
+    '<div class="kn-win-b"'+(o.pad === 0 ? ' style="padding:0"' : '')+'>'+body+'</div></div>';
+  // Malá ikonka souboru nebo složky: d = složka, i = obrázek, t = dokument, a = zvuk, v = video, p = pdf
+  K.fi = k => '<span class="kn-fi '+k+'">'+({ d:'', i:'IMG', t:'DOC', a:'MP3', v:'MP4', p:'PDF', x:'XLS' }[k] || '')+'</span>';
+  // Očíslované kroky za sebou
+  K.steps = items => '<div class="kn-steps">'+items.map(([t, d], i) => '<div><i>'+(i+1)+'</i><b>'+t+'</b>'+(d ? '<span>'+d+'</span>' : '')+'</div>').join('<em>→</em>')+'</div>';
+  // Řetěz prvků se šipkami (cesta dat, spojení)
+  K.chain = items => '<div class="kn-chain">'+items.map(([t, d]) => '<div><b>'+t+'</b>'+(d ? '<span>'+d+'</span>' : '')+'</div>').join('<em>→</em>')+'</div>';
+  // Porovnání dvou věcí vedle sebe
+  K.vs = (a, b) => '<div class="kn-vs">'+[a, b].map(([t, list], i) => '<div class="'+(i ? 'b' : 'a')+'"><b>'+t+'</b><ul>'+list.map(x => '<li>'+x+'</li>').join('')+'</ul></div>').join('')+'</div>';
+  // Karty pojmů: [štítek, název, vysvětlení]
+  K.cards = (items, cols = 3) => '<div class="kn-cards c'+cols+'">'+items.map(([k, t, d]) => '<div>'+(k ? '<span class="k">'+k+'</span>' : '')+'<b>'+t+'</b><span>'+d+'</span></div>').join('')+'</div>';
+  // Slovníček: pojem – vysvětlení
+  K.terms = items => '<dl class="kn-dl">'+items.map(([t, d]) => '<dt>'+t+'</dt><dd>'+d+'</dd>').join('')+'</dl>';
+  // Rámeček s tipem nebo varováním
+  K.note = (text, kind = 'tip') => '<div class="kn-note '+kind+'">'+SESTA.icon(kind === 'warn' ? 'alert' : 'bulb')+'<div>'+text+'</div></div>';
+  // Klávesy
+  K.keys = list => '<span class="kn-keys">'+list.map(k => '<kbd>'+esc(k)+'</kbd>').join('<span>+</span>')+'</span>';
+  // Kód (Python, HTML, CSS) s jednoduchým zvýrazněním
+  K.code = (src, lang = 'py') => {
+    let h = esc(src);
+    if(lang === 'py'){
+      const tok = [];
+      const ph = html => { tok.push(html); return '\u0001QZ' + String.fromCharCode(65 + tok.length - 1) + '\u0001'; };   // zástupný znak bez číslic
+      h = h.replace(/(&quot;.*?&quot;|'[^'\n]*')/g, m => ph('<span class="st">'+m+'</span>'));
+      h = h.replace(/(#.*$)/gm, m => ph('<span class="cm">'+m+'</span>'));
+      h = h.replace(/\b(if|elif|else|for|while|in|def|return|and|or|not|True|False|None|break)\b/g, '<span class="kw">$1</span>');
+      h = h.replace(/\b(print|input|int|float|str|len|range|append|bool|list|dict)\b(?=\()/g, '<span class="fn">$1</span>');
+      h = h.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="nu">$1</span>');
+      h = h.replace(/\u0001QZ([A-Z])\u0001/g, (m, c) => tok[c.charCodeAt(0) - 65]);
+    } else if(lang === 'html'){
+      h = h.replace(/(&lt;\/?)([a-z0-9]+)([^&]*?)(&gt;)/g, (m, a, t, at, z) => a+'<span class="kw">'+t+'</span>'+at.replace(/([a-z-]+)=(&quot;.*?&quot;)/g, '<span class="fn">$1</span>=<span class="st">$2</span>')+z);
+    } else if(lang === 'css'){
+      h = h.replace(/^([^{\n]+)\{/gm, '<span class="kw">$1</span>{').replace(/([a-z-]+):/g, '<span class="fn">$1</span>:');
+    }
+    return '<pre class="kn-code">'+h+'</pre>';
+  };
+  // Výstup programu / konzole
+  K.out = text => '<pre class="kn-code out">'+esc(text)+'</pre>';
+  // Mřížka pixelů: řádky znaků, map = znak → barva
+  K.pix = (rows, map, o = {}) => { const s = o.size || 18;
+    return '<div class="kn-pix" style="grid-template-columns:repeat('+rows[0].length+','+s+'px)">'+rows.join('').split('').map(c => '<i style="background:'+(map[c] || 'transparent')+'"></i>').join('')+'</div>'; };
+  // Bloky Scratche (odsazení 2 mezery, anglické názvy jako ve Scratchi)
+  K.sb = src => sbBlocks(src);
+  // Čárový graf (SVG)
+  K.line = o => {
+    const W = 380, H = 210, L = 40, R = 10, T = 30, B = 28, v = o.values, mx = Math.max(...v) * 1.1, mn = Math.min(0, ...v);
+    const x = i => L + (W - L - R) * i / (v.length - 1), y = val => T + (H - T - B) * (1 - (val - mn) / (mx - mn));
+    let s = '<svg class="kn-fig" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="'+FONT+'">';
+    s += '<text x="0" y="16" font-size="12.5" font-weight="700" fill="'+pal.text+'">'+esc(o.title)+'</text>';
+    const step = o.step || Math.ceil(mx / 4);
+    for(let g = 0; g <= mx; g += step){ s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="'+pal.border+'"/><text x="'+(L-6)+'" y="'+(y(g)+4)+'" font-size="10.5" text-anchor="end" fill="'+pal.muted+'">'+g+'</text>'; }
+    s += '<polyline points="'+v.map((val, i) => x(i)+','+y(val)).join(' ')+'" fill="none" stroke="'+pal.info+'" stroke-width="3" stroke-linejoin="round"/>';
+    v.forEach((val, i) => { s += '<circle cx="'+x(i)+'" cy="'+y(val)+'" r="4" fill="'+pal.info+'"/><text x="'+x(i)+'" y="'+(H-B+16)+'" font-size="11" text-anchor="middle" fill="'+pal.text2+'">'+esc(o.labels[i])+'</text>' + (o.showValues ? '<text x="'+x(i)+'" y="'+(y(val)-8)+'" font-size="11" font-weight="700" text-anchor="middle" fill="'+pal.text+'">'+val+'</text>' : ''); });
+    return s + '</svg>';
+  };
   return K;
 }
+
+/* Bloky Scratche (jako ve Scratch Boosteru): barvy kategorií Scratche 3 */
+const SB_CAT = { motion:'#4C97FF', looks:'#9966FF', sound:'#CF63CF', events:'#FFBF00', control:'#FFAB19', sensing:'#5CB1D6', operators:'#59C059', variables:'#FF8C1A', myblocks:'#FF6680' };
+function sbCategory(line){
+  const s = line.toLowerCase();
+  if(/^when (flag clicked|.* key pressed|this sprite clicked|i receive|backdrop switches)/.test(s)) return ['events','hat'];
+  if(s.startsWith('when i start as a clone')) return ['control','hat'];
+  if(s.startsWith('define')) return ['myblocks','hat'];
+  if(/^(repeat|forever|if <|if \(|repeat until)/.test(s)) return ['control','c'];
+  if(/^else$/.test(s)) return ['control','else'];
+  if(/^(broadcast)/.test(s)) return ['events'];
+  if(/^(move|turn|go to|glide|point|change x|change y|set x|set y|if on edge)/.test(s)) return ['motion'];
+  if(/^(say|think|switch costume|next costume|switch backdrop|next backdrop|set size|change size|show|hide|go to front)/.test(s)) return ['looks'];
+  if(/^(play sound|start sound)/.test(s)) return ['sound'];
+  if(/^(wait|create clone|delete this clone|stop)/.test(s)) return ['control'];
+  if(/^(set |change )/.test(s)) return ['variables'];
+  if(/^(ask|reset timer)/.test(s)) return ['sensing'];
+  return ['myblocks'];
+}
+function sbInner(text){
+  // < a > bez mezery = okraj šestiúhelníku (podmínka), s mezerami okolo = operátor porovnání
+  let h = '';
+  for(let k = 0; k < text.length; k++){
+    const ch = text[k], prev = text[k-1] || ' ', next = text[k+1] || ' ';
+    if(ch === '<' && next !== ' ') h += '<span class="sb-bool">';
+    else if(ch === '>' && prev !== ' ') h += '</span>';
+    else h += esc(ch);
+  }
+  for(let k = 0; k < 4 && /\(([^()]*)\)/.test(h); k++)      // vnořené ovály zevnitř ven
+    h = h.replace(/\(([^()]*)\)/g, (m, c) => /^-?\d+(\.\d+)?$/.test(c.trim()) ? '<span class="sb-num">'+c+'</span>' : '<span class="sb-op">'+c+'</span>');
+  h = h.replace(/\[([^\]]*)\]/g, (m, c) => '<span class="sb-txt">'+c+'</span>');
+  const parts = h.split(/(<[^>]+>)/);
+  return parts.map((p, i) => p.startsWith('<') || /sb-(num|txt)/.test(parts[i-1] || '') ? p : p.replace(/(^|\s)(-?\d+(?:\.\d+)?)(?=\s|$)/g, '$1<span class="sb-num">$2</span>')).join('');
+}
+function sbParse(src){
+  const root = { kids: [] }, stack = [{ lv: -1, node: root }];
+  src.split('\n').forEach(raw => {
+    if(!raw.trim()){ stack.length = 1; root.kids.push({ gap: true }); return; }
+    const lv = Math.floor((raw.match(/^ */)[0].length) / 2), text = raw.trim();
+    while(stack.length > 1 && stack[stack.length-1].lv >= lv) stack.pop();
+    const node = { text, kids: [] };
+    stack[stack.length-1].node.kids.push(node); stack.push({ lv, node });
+  });
+  return root.kids;
+}
+function sbDraw(nodes){
+  let out = '', i = 0;
+  while(i < nodes.length){
+    const n = nodes[i];
+    if(n.gap){ out += '<div class="sb-gap"></div>'; i++; continue; }
+    const [cat, shape] = sbCategory(n.text), col = SB_CAT[cat];
+    const blk = '<span class="sb-blk'+(shape==='hat'?' sb-hat':'')+'" style="background:'+col+'">'+sbInner(n.text)+'</span>';
+    if(shape === 'c'){
+      let body = '<div class="sb-body" style="border-color:'+col+'">'+sbDraw(n.kids)+'</div>';
+      const nx = nodes[i+1];
+      if(nx && !nx.gap && /^else$/i.test(nx.text)){ body += '<span class="sb-blk sb-mid" style="background:'+col+'">else</span><div class="sb-body" style="border-color:'+col+'">'+sbDraw(nx.kids)+'</div>'; i++; }
+      out += '<div class="sb-row"><div class="sb-c">'+blk+body+'<span class="sb-end" style="background:'+col+'"></span></div></div>';
+    } else out += '<div class="sb-row">'+blk+'</div>' + sbDraw(n.kids);
+    i++;
+  }
+  return out;
+}
+const sbBlocks = src => '<div class="sb-wrap">'+sbDraw(sbParse(src))+'</div>';
 
 /* ---------- 3) MYŠLENKOVÁ MAPA ----------
    Uprostřed téma, kolem větve. Klik na větev ji rozbalí nebo sbalí. open = množina indexů rozbalených větví. */
@@ -439,7 +639,7 @@ function renderTb(){
   const tb = $('tb');
   if(S.view === 'list'){
     const ready = ALL.filter(t => t.ready).length;
-    tb.innerHTML = '<span class="c-prog">Všechna témata</span><span class="c-badge acc">'+ready+' hotových z '+ALL.length+'</span><span class="c-grow"></span>';
+    tb.innerHTML = '<span class="c-prog">Všechna témata</span><span class="c-badge acc">'+(ready === ALL.length ? ALL.length + ' témat' : ready + ' hotových z ' + ALL.length)+'</span><span class="c-grow"></span>';
     return;
   }
   let h = '<button class="c-tool ghost" type="button" id="bBack" data-tip="Zpět na seznam témat">'+SESTA.icon('list')+'Témata</button>' +
@@ -483,7 +683,7 @@ function goList(grade){
   setHead(''); setFoot(''); renderTb(); renderLeft();
   $('wBody').innerHTML = '<div class="kn-ov c-fade">' +
     '<div class="kn-ov-h"><div><h1>Informatika 4.–9. ročník</h1><p>Vyber téma. U každého najdeš vysvětlení učiva, myšlenkovou mapu a kvíz.</p></div></div>' +
-    GRADES.map(g => '<section class="kn-grade" id="g'+g.g+'"><div class="kn-grade-h"><span class="kn-gnum">'+g.g+'.</span><div><b>'+g.g+'. ročník</b><small>'+g.topics.length+' témat · hotová '+g.topics.filter(t => t.ready).length+'</small></div></div>' +
+    GRADES.map(g => '<section class="kn-grade" id="g'+g.g+'"><div class="kn-grade-h"><span class="kn-gnum">'+g.g+'.</span><div><b>'+g.g+'. ročník</b><small>'+g.topics.length+' témat'+(g.topics.every(t => t.ready) ? '' : ' · hotová '+g.topics.filter(t => t.ready).length)+'</small></div></div>' +
       '<div class="kn-topics">'+g.topics.map(t => '<button type="button" class="kn-t'+(t.ready?'':' off')+'" data-id="'+t.id+'"'+(t.ready?'':' disabled')+'>' +
         '<b>'+esc(t.name)+'</b><span class="p">'+esc(t.terms)+'</span>' +
         '<span class="st">'+(t.ready ? '<span class="c-badge acc">Článek</span><span class="c-badge acc">Kvíz</span>' : '<span class="c-badge">Připravujeme</span>')+'</span></button>').join('')+'</div></section>').join('') +
@@ -512,7 +712,8 @@ async function openTopic(id, view = 'article'){
 function articleHtml(d, t, K){
   return '<div class="kn-kick"><span class="c-badge acc">'+t.g+'. ročník</span><span class="c-badge">Informatika</span></div>' +
     '<h1>'+esc(t.name)+'</h1><p class="kn-lead">'+d.lead+'</p>' +
-    d.sections.map((s, i) => '<section class="kn-sec" id="sec'+i+'"><h2><i>'+(i+1)+'</i>'+esc(s.title)+'</h2>'+s.html+'</section>').join('');
+    d.sections.map((s, i) => '<section class="kn-sec" id="sec'+i+'"><h2><i>'+(i+1)+'</i>'+esc(s.title)+'</h2>'+s.html+'</section>').join('') +
+    (d.remember ? '<div class="kn-rem"><b>'+SESTA.icon('bulb')+'Zapamatuj si</b><ul>'+d.remember.map(r => '<li>'+r+'</li>').join('')+'</ul></div>' : '');
 }
 function showArticle(){
   S.view = 'article'; stopTimer();
@@ -673,7 +874,13 @@ async function exportPdf(){
         '<div class="tp"><b>'+esc(t.name)+'</b><span>SestaCode Knowledge</span></div></div></div>' +
       '<div class="kn-art">' +
         '<div class="pb"><h1>'+esc(t.name)+'</h1><p class="kn-lead">'+d.lead+'</p></div>' +
-        d.sections.map((s, i) => '<div class="pb"><section class="kn-sec"><h2><i>'+(i+1)+'</i>'+esc(s.title)+'</h2>'+s.html+'</section></div>').join('') +
+        d.sections.map((s, i) => {
+          // sekce se dělí po odstavcích a obrázcích, aby se stránky dobře plnily; nadpis zůstává s prvním prvkem
+          const t = document.createElement('template'); t.innerHTML = s.html;
+          const parts = [...t.content.childNodes].map(n => n.nodeType === 1 ? n.outerHTML : (n.textContent.trim() ? '<p>'+esc(n.textContent)+'</p>' : '')).filter(Boolean);
+          return parts.map((h, j) => '<div class="pb"><section class="kn-sec">'+(j ? '' : '<h2><i>'+(i+1)+'</i>'+esc(s.title)+'</h2>')+h+'</section></div>').join('');
+        }).join('') +
+        (d.remember ? '<div class="pb"><div class="kn-rem"><b>'+SESTA.icon('bulb')+'Zapamatuj si</b><ul>'+d.remember.map(r => '<li>'+r+'</li>').join('')+'</ul></div></div>' : '') +
         '<div class="pb"><section class="kn-map"><div class="kn-map-h">'+SESTA.icon('bulb')+'<b>Myšlenková mapa</b></div><div class="kn-map-b">'+mindmap(d.map, all, K.c)+'</div></section></div>' +
       '</div>';
     await Promise.all([...wrap.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
@@ -689,8 +896,9 @@ async function exportPdf(){
     let y = 0;
     const page = first => { if(!first) pdf.addPage(); pdf.addImage(head.toDataURL('image/png'), 'PNG', M, M, CW, headH); y = M + headH + 4; };
     page(true);
-    canv.forEach(c => {
+    canv.forEach((c, ci) => {
       let w = CW, h = mm(c);
+      // myšlenková mapa: když se nevejde celá pod článek, jde na novou stránku (nezmenšuje se)
       const room = BOT - (M + headH + 4);
       if(h > room){ w = CW * room / h; h = room; }                // příliš vysoký blok (mapa) se zmenší
       if(y + h > BOT) page(false);

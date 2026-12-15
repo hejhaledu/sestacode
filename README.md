@@ -20,7 +20,7 @@ scratch-booster/index.html Scratch Booster – kvíz ze Scratche
 scratch-booster/questions.js  banka 120 otázek (6 témat × 20), správná odpověď je vždy první
 knowledge/index.html       Knowledge – výklad učiva 4.–9. ročníku, myšlenková mapa, kvíz, PDF
 knowledge/topics.js        seznam ročníků a témat (podle tabulky Informatika 4.–9. ročník), seznam hotových témat
-knowledge/content/<id>.js  obsah jednoho tématu: článek, mapa a 20 otázek
+knowledge/content/<id>.js  obsah jednoho tématu: článek, mapa a 20 otázek (71 souborů)
 shared/vendor/             html2canvas 1.4.1 a jsPDF 4.2.1 (licence MIT) pro stažení PDF
 sablona/index.html         šablona pro novou aplikaci (není v seznamu aplikací)
 ```
@@ -57,13 +57,14 @@ Jedno téma = 10 otázek, dvě až tři témata = 15 otázek rozdělených rovno
 Novou otázku stačí připsat do pole k danému tématu; aby kolo fungovalo, musí mít každé téma aspoň 10 otázek.
 
 ## Knowledge
-Přehled: ročníky pod sebou, pod každým jeho témata. Hotové téma má článek (1 strana A4 s grafy a náhledy), interaktivní myšlenkovou mapu (klik rozbalí větev) a kvíz.
+Přehled: ročníky pod sebou, pod každým jeho témata (71 témat 4.–9. ročníku, všechna hotová). Každé téma má článek (1–2 strany A4 s grafy a grafickými náhledy), interaktivní myšlenkovou mapu (klik rozbalí větev) a kvíz. Každá správná odpověď v kvízu je vysvětlená v článku.
 Kvíz: 20 otázek na téma, v kole 8 náhodných, chyby se na konci zopakují. Některé otázky mají náhled (list Excelu, schéma).
-PDF: tlačítko Stáhnout PDF v liště článku. Hlavička školy na každé stránce, článek a pak rozbalená mapa, vždy ve světlých barvách.
+PDF: tlačítko Stáhnout PDF v liště článku. Hlavička školy na každé stránce, článek a pod ním rozbalená mapa (když se nevejde, jde na další stránku), vždy ve světlých barvách.
 Odkaz `knowledge/#excel-funkce` otevře téma rovnou.
 
 Nové téma:
 1. Zkopíruj `knowledge/content/excel-funkce.js` jako `knowledge/content/<id>.js`. Id je název tématu bez diakritiky, malými písmeny, mezery a „•“ jako pomlčka (Python • cykly → `python-cykly`).
 2. Přepiš `lead`, `sections` (nadpis + HTML), `map` (střed, větve, listy) a `quiz` (20 řádků: otázka, náhled nebo '', 4 možnosti se správnou první, vysvětlení).
 3. Přidej id do `KN_READY` v `knowledge/topics.js`.
-Pro obrázky jsou k dispozici pomocníci `K.xl` (list Excelu), `K.bars` (sloupcový graf), `K.flow` (rozhodovací schéma), `K.anatomy` (rozbor zápisu), `K.fns`, `K.pits`, `K.table`.
+Pro obrázky jsou k dispozici pomocníci (v `knowledge/index.html`, funkce `makeK`): `K.xl` list Excelu, `K.bars` sloupcový graf, `K.line` čárový graf, `K.flow` rozhodovací schéma, `K.anatomy` rozbor zápisu, `K.win` okno aplikace, `K.steps` kroky, `K.chain` řetěz se šipkami, `K.vs` porovnání, `K.cards` karty pojmů, `K.terms` slovníček, `K.note` poznámka, `K.keys` klávesy, `K.code` / `K.out` kód a výstup, `K.sb` bloky Scratche, `K.pix` mřížka pixelů, `K.fi` ikonka souboru, `K.fns`, `K.pits`, `K.table`. Volitelně `remember: [...]` = rámeček Zapamatuj si.
+Nové téma do tabulky: doplň ho do `knowledge/topics.js` a jeho id do `KN_READY`.

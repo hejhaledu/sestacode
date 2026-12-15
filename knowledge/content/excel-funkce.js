@@ -43,7 +43,7 @@ window.KN_CONTENT['excel-funkce'] = K => {
       { title: 'Funkce KDYŽ rozhoduje',
         html:
           '<p>Funkce <b>KDYŽ</b> má tři argumenty: <b>podmínku</b>, co napsat, když podmínka <b>platí</b>, a co napsat, když <b>neplatí</b>. ' +
-          'Text v argumentech patří do <b>uvozovek</b>. Žák splnil test, pokud má aspoň 40 bodů. Vzorec napíšeš do C2 a stáhneš dolů, v dalších řádcích se odkaz posune na B3, B4…</p>' +
+          'Text v argumentech patří do <b>uvozovek</b>. Žák splnil test, pokud má aspoň 40 bodů. Vzorec napíšeš do C2 a stáhneš dolů. Při kopírování se odkazy posouvají: o řádek dolů z B2 na B3, o sloupec doprava z B na C.</p>' +
           '<div class="kn-two w40">' +
             K.flow({ cond: 'B2 >= 40 ?', yes: '"splněno"', no: '"nesplněno"' }) +
             K.xl({ cols: ['A', 'B', 'C'], rows: rows(kdyz), sel: 'C2', formula: '=KDYŽ(B2>=40;"splněno";"nesplněno")', hl: 'B2', color: { C: kdyz.slice(1) } }) +
